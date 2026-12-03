@@ -2161,7 +2161,7 @@ LT.SEED_UNITS = [
   [36, 'ESH2312A36A5', '점검', 'Refurbish', 'Soleo', '2024-05-16', '2024-08-30', '', ''],
   [37, 'ESH2404A37A6', '출하', '', 'INV', '2024-08-12', '', '', ''],
   [38, 'ESH2404A38A6', '출하', '', 'Silicon BOX', '2024-06-10', '', '', ''],
-  [39, 'ESH2404A39A6', '출하', '', '레이저팀', '2024-08-20', '2026-01-23', '2026-06-16', ''],
+  [39, 'ESH2404A39A6', '출하', '', '삼성', '2024-08-20', '2026-01-23', '2026-06-16', ''],
   [40, 'ESH2403A40A6', '출하', '', 'Fujitsu', '2024-04-20', '', '', ''],
   [41, 'ESH2405A41A6', '출하', '', 'SCK', '2024-08-12', '', '', ''],
   [42, 'ESH2405A42A6', '출하', '', 'ATT', '2024-06-28', '', '', ''],
@@ -2193,7 +2193,7 @@ LT.SEED_UNITS = [
   [68, 'ESH2505A68A6', '출하', '', '상해지사', '2025-11-28', '', '', ''],
   [69, 'ESH2506A69A6', '출하', '', '삼성', '2026-01-15', '', '', ''],
   [70, 'ESH2506A70A6', '출하', '', 'ATK5', '2025-09-02', '2026-07-13', '', ''],
-  [71, 'ESH2507A71A6', '출하', '', '레이저팀', '2025-08-14', '2026-11-26', '', ''],
+  [71, 'ESH2507A71A6', '점검', '', '레이저팀', '2025-08-14', '2026-11-26', '', ''],
   [72, 'ESH2507A72A6', '출하', '', 'ASEK', '2025-07-25', '', '', ''],
   [73, 'ESH2509A73A6', '출하', '', 'ATK5', '2025-11-28', '', '', ''],
   [74, 'ESH2509A74A6', '출하', '', 'ATK5', '2026-04-27', '', '', ''],
@@ -2339,6 +2339,47 @@ LT.sample = (function () {
   return { build: build };
 })();
 
+/* ---------------- one-time data patch · NO.039 위치 / NO.071 상태 정정 (2026-12-03) ----------------
+   이미 3.0.0 데이터를 브라우저(localStorage)에 받아 둔 사용자를 위한 1회 보정입니다.
+   대상 2대가 아직 손대지 않은 원래 값(`출하` · `레이저팀`)일 때만 바꾸고,
+   그 사이 사용자가 직접 고친 값은 그대로 둡니다(다른 편집 100% 보존).
+   · NO.039 ESH2404A39A6 : 위치 레이저팀 → 삼성 (상태 출하 유지)
+   · NO.071 ESH2507A71A6 : 상태 출하 → 점검 (위치 표기 레이저팀 유지, 상세 표기 비움) */
+LT.PATCH_39_71_KEY = 'patch39_71_v1';
+LT.applyPatch39_71 = function (db) {
+  if (!db || (db.patches && db.patches[LT.PATCH_39_71_KEY])) return false;
+  const lasers = Array.isArray(db.lasers) ? db.lasers : [];
+  const bySerial = function (s) {
+    return lasers.find(function (l) {
+      return String((l && l.serial) || '').trim().toUpperCase() === s;
+    }) || null;
+  };
+  const at = new Date().toISOString();
+  const touched = [];
+  const untouchedShip = function (l) {
+    return !!l && l.status === '출하' && String(l.location || '').trim() === '레이저팀';
+  };
+
+  const u39 = bySerial('ESH2404A39A6');                 /* NO.039 */
+  if (untouchedShip(u39)) {
+    u39.location = '삼성';
+    u39.updatedAt = at;
+    touched.push('NO.039');
+  }
+
+  const u71 = bySerial('ESH2507A71A6');                 /* NO.071 */
+  if (untouchedShip(u71)) {
+    u71.status = '점검';
+    u71.detailStatus = '';
+    u71.updatedAt = at;
+    touched.push('NO.071');
+  }
+
+  db.patches = Object.assign({}, db.patches || {});
+  db.patches[LT.PATCH_39_71_KEY] = at;
+  return touched.length ? touched : false;
+};
+
 /* ---------------- store ---------------- */
 LT.store = {
   db: null,
@@ -2361,7 +2402,11 @@ LT.store = {
       if (LT.toast) LT.toast(LT.SEED_MODEL + ' ' + db.lasers.length + '대, 실물 관리대장 데이터로 채웠습니다.');
     }
     this.db = this.normalizeDb(db);
+    const patched = LT.applyPatch39_71(this.db);
     this.persist('init', true);
+    if (patched && LT.toast) {
+      LT.toast(patched.join(' · ') + ' 위치·상태를 관리대장 기준으로 정정했습니다.');
+    }
     return this.db;
   },
 
