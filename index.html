@@ -1180,7 +1180,11 @@ select.input {
 .unit-empty { font-size: 11px; color: var(--ink-4); }
 
 /* ---------------- 고객사 ---------------- */
-.cust-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; align-content: start; align-items: start; }
+.cust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 8px; align-content: start; align-items: start; }
+.cust-room.is-focus .cust-stage .unit-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 7px 3px; }
+.cust-room.is-focus .unit-svg { width: 46px; height: 44px; }
+.cust-room.is-focus .cust-name { font-size: 13px; }
+.cust-room.is-focus .cust-count { font-size: 10.5px; padding: 2px 8px; }
 .cust-room {
   --tone: #4A7FB5; --tone-soft: rgba(74, 127, 181, .12);
   display: flex; flex-direction: column; border-radius: 15px; padding: 7px 6px 5px;
@@ -3710,7 +3714,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
   function mapCustHtml(customers) {
     const cards = customers.map((c) => {
       const units = c.lasers.map(mapUnit).join('');
-      return '<div class="cust-room" data-drop="cust:' + esc(c.name) + '">' +
+      return '<div class="cust-room' + (customers.length === 1 ? ' is-focus' : '') + '" data-drop="cust:' + esc(c.name) + '">' +
         '<div class="cust-top"><span class="cust-name" title="' + esc(c.name) + '">' + esc(c.name) + '</span>' +
           '<span class="cust-count">' + c.lasers.length + '</span></div>' +
         '<div class="cust-stage">' + (units ? '<div class="unit-grid">' + units + '</div>' : '') + '</div>' +
