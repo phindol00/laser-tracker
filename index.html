@@ -1529,8 +1529,8 @@ LT.periodInfo = function (ship, ret, today) {
 LT.periodCaption = function (label, p, today) {
   if (!p || !p.has) return '';
   if (p.invalid) return label + ' 회수(' + p.ret + ')가 출하(' + p.ship + ')보다 빠름 · 0h';
-  if (p.open) return label + ' ' + p.ship + ' ~ 오늘(' + today + ') · ' + p.days + '일 × 24h = ' + LT.fmtHours(p.hours) + 'h';
-  return label + ' ' + p.ship + ' ~ ' + p.ret + ' · ' + p.days + '일 × 24h = ' + LT.fmtHours(p.hours) + 'h';
+  if (p.open) return label + ' ' + p.ship + ' ~ 오늘(' + today + ') · ' + p.days + '일';
+  return label + ' ' + p.ship + ' ~ ' + p.ret + ' · ' + p.days + '일';
 };
 
 LT.usageInfo = function (laser) {
@@ -1568,7 +1568,7 @@ LT.usageInfo = function (laser) {
     label: mode === 'invalid' ? '확인' : (mode === 'auto' ? '자동' : '확정'),
     p1: p1, p2: p2, period1Hours: h1, period2Hours: h2,
     shipDate: p1.ship, returnDate: p1.ret, shipDate2: p2.ship, returnDate2: p2.ret,
-    caption: parts.filter(Boolean).join(' + ') + ' = 총 ' + LT.fmtHours(hours) + 'h' +
+    caption: parts.filter(Boolean).join(' + ') +
       (mode === 'fixed' ? ' · 최종 고정' : (mode === 'auto' ? ' · 오늘 기준 자동 계산' : ' · 날짜 확인 필요')),
     short: mode === 'invalid' ? '날짜 확인'
       : (open ? (fixed ? '1차 확정 · 2차 자동' : '출하~오늘 자동') : '회수 확정')
@@ -2773,7 +2773,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
           '<td class="cell-loc" data-open="' + l.id + '" title="' + esc(l.location) + '">' + (l.location ? esc(l.location) : '<span class="dim">—</span>') + '</td>' +
           '<td class="cell-owner" data-open="' + l.id + '">' + (l.owner ? esc(l.owner) : '<span class="dim">—</span>') + '</td>' +
           '<td class="cell-hours">' + LT.fmtHours(LT.usageHours(l)) + '<span>h</span>' + hoursTag(LT.usageInfo(l)) + '</td>' +
-          '<td class="cell-period" data-open="' + l.id + '" title="' + esc(LT.usageInfo(l).caption) + '">' + periodCell(l) + '</td>' +
+          '<td class="cell-period" data-open="' + l.id + '" title="' + esc(LT.usageBreakdown(LT.usageInfo(l)) + ' · ' + LT.usageInfo(l).caption) + '">' + periodCell(l) + '</td>' +
           '<td class="col-act"><div class="row-actions">' +
             '<button class="icon-btn" type="button" data-act="edit" data-id="' + l.id + '" title="수정" aria-label="수정">' + svgPencil() + '</button>' +
             '<button class="icon-btn danger" type="button" data-act="delete" data-id="' + l.id + '" title="삭제" aria-label="삭제">' + svgTrashSm() + '</button>' +
@@ -3106,7 +3106,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
             field('2차 회수', laser.returnDate2, { mono: true }) +
           '</div>' +
           '<p class="d-hours-note' + (u.mode === 'invalid' ? ' warn' : '') + '">' + esc(u.caption) + '</p>' +
-          '<p class="d-breakdown">' + esc(LT.usageBreakdown(u)) + '</p>' +
+          (u.mode === 'manual' ? '' : '<p class="d-breakdown">' + esc(LT.usageBreakdown(u)) + '</p>') +
           '<div class="d-date-edit">' +
             '<label class="d-date-field"><span>1차 출하</span>' +
               '<input class="input" id="dShip" type="date" value="' + esc(laser.shipDate) + '"></label>' +
@@ -3316,10 +3316,10 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         hoursNote.textContent = '회수 날짜가 출하 날짜보다 빠릅니다. 날짜를 확인해 주세요. (사용시간 0h) ';
       } else if (info.mode === 'fixed') {
         hoursNote.className = 'form-hint fixed';
-        hoursNote.textContent = '출하일 ~ 회수일 기간으로 최종 고정 (1차 ' + LT.fmtHours(info.period1Hours) + 'h + 2차 ' + LT.fmtHours(info.period2Hours) + 'h)';
+        hoursNote.textContent = '출하일 ~ 회수일 기간으로 최종 고정됩니다.';
       } else {
         hoursNote.className = 'form-hint auto';
-        hoursNote.textContent = '출하일 ~ 오늘 기준 자동 계산 (1차 ' + LT.fmtHours(info.period1Hours) + 'h + 2차 ' + LT.fmtHours(info.period2Hours) + 'h)';
+        hoursNote.textContent = '출하일 ~ 오늘 기준으로 자동 계산됩니다.';
       }
     }
     [shipInput, retInput, ship2Input, ret2Input].forEach((el) => {
