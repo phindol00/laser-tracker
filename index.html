@@ -1342,8 +1342,8 @@ select.input {
         </div>
         <div class="setting-row">
           <div>
-            <p class="setting-name">샘플 데이터로 초기화</p>
-            <p class="setting-sub">현재 데이터를 모두 지우고 예시 42건으로 되돌립니다.</p>
+            <p class="setting-name">초기 데이터로 초기화</p>
+            <p class="setting-sub">현재 데이터를 모두 지우고 ESL100 85대 초기 데이터로 되돌립니다.</p>
           </div>
           <button class="btn btn-danger-quiet" type="button" id="resetBtn">초기화</button>
         </div>
@@ -1354,7 +1354,7 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>2.0.0 · Phase 01</dd></div>
+          <div><dt>버전</dt><dd>2.1.0 · Phase 02 · ESL100 85대</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
           <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 설정</dd></div>
@@ -1414,7 +1414,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '2.0.0';
+LT.APP_VERSION = '2.1.0';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '폐기'];
 
 LT.STATUS_META = {
@@ -1617,190 +1617,158 @@ LT.storage = {
   bytes() { try { return (localStorage.getItem(this.KEY) || '').length; } catch (e) { return 0; } }
 };
 
-/* ---------------- sample data ---------------- */
-LT.sample = (function () {
-  const OWNERS = ['김도현', '이서준', '박하늘', '정민재', '최유진', '한지우', '오세훈', '문가영'];
-  const MODELS = [
-    'Fiber Marking 30W', 'Fiber Marking 50W', 'CO2 Engraver 60W', 'CO2 Engraver 80W',
-    'UV Laser 5W', 'UV Laser 10W', 'Diode Laser 20W', 'Diode Laser 40W',
-    'Fiber Welding 1.5kW', 'Green Laser 532nm'
-  ];
-  const PLACES = {
-    '출하': ['㈜세림테크 (안산)', '㈜한빛정밀 (시흥)', '대성전자 (부천)', '㈜피코텍 (성남)', '출하 준비실'],
-    '점검': ['1F 점검실 J-1', '2F 수리 부스', '협력사 광학정밀', '1F 점검실 J-3'],
-    '테스트': ['2F 테스트랩 T-1', '2F 테스트랩 T-3', '암실 측정실', '2F 번인 랙'],
-    '보관': ['자재창고 A-2', '자재창고 B-1', '2F 자산 보관실', '1F 완제품 랙 R-3'],
-    '대여': ['㈜나노옵틱 연구소', 'KIST 공동장비실', '한국광기술원', '㈜피코텍 기술지원'],
-    '폐기': ['폐기 보관 구역 D', '부품 분해실', '폐기 보관 구역 D']
-  };
-  const MEMOS = {
-    '출하': ['출하 전 최종 검수 완료', '고객 요청 사양 적용', '포장 및 동봉 문서 확인', ''],
-    '점검': ['광학계 정렬 및 출력 측정', '냉각 팬 소음 점검', '커넥터 접점 부식 교체', '빔 편차 보정 진행'],
-    '테스트': ['출력 안정성 8시간 테스트', '빔 프로파일 측정', '온도 상승 구간 테스트', '반복 가공 정밀도 확인'],
-    '보관': ['입고 후 보관 처리', '정기 점검 대기', '출고 대기 중', ''],
-    '대여': ['연구 과제 공동 사용', '데모 장비로 대여', '기술지원 동반 대여', ''],
-    '폐기': ['수명 종료 · 부품 분해 처리', '수리 불가 판정', '광원 출력 저하로 폐기']
-  };
-  const CHECK_NOTES = ['렌즈 오염 세척', '출력 3% 저하 확인', '가이드 레일 윤활', '전원부 커패시터 점검'];
+/* ---------------- seed data · ESL100 85대 ---------------- */
+LT.SEED_VERSION = 'esl100_85_v1';
+LT.SEED_MODEL = 'ESL100';
+LT.SEED_SERIALS = [
+  'ESH1909A01A0',
+  'ESH2007A02A0',
+  'ESH2009A03A0',
+  'ESH2010A04A0',
+  'ESH2011A05A4',
+  'ESH2101A06A0',
+  'ESH2104A07A0',
+  'ESH2104A08A0',
+  'ESH2103A09A0',
+  'ESH2107A10A4',
+  'ESH2104A11A0',
+  'ESH2108A12A0',
+  'ESH2206A13A2',
+  'ESH2109A14A2',
+  'ESH2109A15A2',
+  'ESH2109A16A4',
+  'ESH2110A17A2',
+  'ESH2202A18A3',
+  'ESH2203A19A4',
+  'ESH2203A20A2',
+  'ESH2203A21A2',
+  'ESH2205A22A4',
+  'ESH2206A23A4',
+  'ESH2208A24A4',
+  'ESH2208A25A3',
+  'ESH2210A26A4',
+  'ESH2209A27A4',
+  'ESH2212A28A3',
+  'ESH2301A29A4',
+  'ESH2304A30A4',
+  'ESH2305A31A4',
+  'ESH2308A32A4',
+  'ESH2307A33A4',
+  'ESH2309A34A5',
+  'ESH2311A35A5',
+  'ESH2312A36A5',
+  'ESH2404A37A6',
+  'ESH2404A38A6',
+  'ESH2404A39A6',
+  'ESH2403A40A6',
+  'ESH2405A41A6',
+  'ESH2405A42A6',
+  'ESH2407A43A6',
+  'ESH2407A44A6',
+  'ESH2407A45A6',
+  'ESH2408A46A6',
+  'ESH2409A47A6',
+  'ESH2410A48A6',
+  'ESH2411A49A6',
+  'ESH2412A50A6',
+  'ESH2412A51A6',
+  'ESH2412A52A6',
+  'ESH2412A53A6',
+  'ESH2501A54A6',
+  'ESH2502A55A6',
+  'ESH2502A56A6',
+  'ESH2502A57A6',
+  'ESH2502A58A6',
+  'ESH2503A59A6',
+  'ESH2503A60A6',
+  'ESH2504A61A6',
+  'ESH2504A62A6',
+  'ESH2504A63A6',
+  'ESH2504A64A6',
+  'ESH2504A65A6',
+  'ESH2505A66A6',
+  'ESH2505A67A6',
+  'ESH2505A68A6',
+  'ESH2506A69A6',
+  'ESH2506A70A6',
+  'ESH2507A71A6',
+  'ESH2507A72A6',
+  'ESH2509A73A6',
+  'ESH2509A74A6',
+  'ESH2511A75A6',
+  'ESH2511A76A6',
+  'ESH2601A77A6',
+  'ESH2601A78A6',
+  'ESH2605A79A6',
+  'ESH2606A80A6',
+  'ESH2607A81A6',
+  'ESH2608A82A6',
+  'ESH2608A83A6',
+  'ESH2611A84A6',
+  'ESH2611A85A6',
+];
+/* 이전 버전의 예시 데이터 시리얼 형식 (LSR-26-0001) — 마이그레이션 판별에만 사용 */
+LT.LEGACY_SAMPLE_SERIAL = /^LSR-\d{2}-\d{4}$/;
 
-  function rand(seed) { // deterministic-ish
-    let x = seed;
-    return function () { x = (x * 9301 + 49297) % 233280; return x / 233280; };
-  }
-
-  function build() {
-    const r = rand(20261203);
-    const now = new Date();
-    const lasers = [];
-    const plan = [
-      ['출하', 9], ['점검', 5], ['테스트', 6], ['보관', 12], ['대여', 5], ['폐기', 5]
-    ];
-    let serialSeq = 1;
-    let no = 0;
-    const total = plan.reduce((a, b) => a + b[1], 0); // 42
-
-    plan.forEach(function (group) {
-      const status = group[0];
-      for (let i = 0; i < group[1]; i++) {
-        no++;
-        const madeAgo = 40 + Math.floor(r() * 620);            // 1개월~1.7년 전 제작
-        const made = new Date(now.getTime() - madeAgo * 86400000);
-        const createdAgo = Math.max(3, madeAgo - Math.floor(6 + r() * 26));
-        const created = new Date(now.getTime() - createdAgo * 86400000);
-        created.setHours(8 + Math.floor(r() * 10), Math.floor(r() * 60), 0, 0);
-        const dayBack = function (days) {
-          const d = new Date(now.getTime() - Math.max(1, days) * 86400000);
-          d.setHours(8 + Math.floor(r() * 10), Math.floor(r() * 60), 0, 0);
-          return d.toISOString();
-        };
-        const sinceCreatedDays = Math.max(1, Math.floor((now.getTime() - created.getTime()) / 86400000));
-        const model = MODELS[Math.floor(r() * MODELS.length)];
-        const place = PLACES[status][Math.floor(r() * PLACES[status].length)];
-        const owner = OWNERS[Math.floor(r() * OWNERS.length)];
-        const baseHours = Math.round((30 + r() * 4600) * 10) / 10;
-        const hours = status === '폐기' ? Math.round(baseHours * 1.6 * 10) / 10 : baseHours;
-        const yy = String(made.getFullYear()).slice(2);
-        const serial = 'LSR-' + yy + '-' + String(serialSeq++).padStart(4, '0');
-        const memo = MEMOS[status][Math.floor(r() * MEMOS[status].length)];
-
-        let shipDate = '';
-        let returnDate = '';
-        if (status === '출하' || status === '대여') {
-          const shipAgo = 2 + Math.floor(r() * 40);
-          shipDate = LT.todayISO(new Date(now.getTime() - shipAgo * 86400000));
-        }
-        if (status === '보관' && r() > 0.35) {
-          const shipAgo = 30 + Math.floor(r() * 120);
-          const retAgo = 2 + Math.floor(r() * 22);
-          shipDate = LT.todayISO(new Date(now.getTime() - shipAgo * 86400000));
-          returnDate = LT.todayISO(new Date(now.getTime() - retAgo * 86400000));
-        }
-        if (status === '점검' && r() > 0.5) {
-          const shipAgo = 20 + Math.floor(r() * 60);
-          const retAgo = 1 + Math.floor(r() * 9);
-          shipDate = LT.todayISO(new Date(now.getTime() - shipAgo * 86400000));
-          returnDate = LT.todayISO(new Date(now.getTime() - retAgo * 86400000));
-        }
-
-        const laser = {
-          id: LT.uid('lz'),
-          no: no,
-          serial: serial,
-          model: model,
-          status: status,
-          location: place,
-          owner: owner,
-          hours: hours,
-          shipDate: shipDate,
-          returnDate: returnDate,
-          madeAt: LT.todayISO(made),
-          createdAt: created.toISOString(),
-          updatedAt: created.toISOString(),
-          memo: memo,
-          history: []
-        };
-        /* 샘플 데이터도 새 규칙(출하·회수 날짜 기준)과 일치시킵니다 */
-        const usage = LT.usageInfo(laser);
-        if (usage.mode !== 'manual') laser.hours = usage.hours;
-
-        const H = function (at, type, field, from, to, note) {
-          laser.history.push({
-            id: LT.uid('h'),
-            at: at,
-            type: type,
-            field: field || '',
-            from: from == null ? '' : String(from),
-            to: to == null ? '' : String(to),
-            note: note || '',
-            actor: '관리자'
-          });
-        };
-
-        H(laser.createdAt, '등록', '', '', '', 'NO.' + String(no).padStart(3, '0') + ' 신규 등록');
-        H(LT.isoAt(laser.madeAt), '제작', '제작일', '', laser.madeAt, model + ' 제작 완료');
-
-        if (r() > 0.55) {
-          const another = OWNERS[Math.floor(r() * OWNERS.length)];
-          if (another !== owner) {
-            H(dayBack(1 + Math.floor(r() * Math.max(1, sinceCreatedDays - 1))),
-              '담당자 변경', '담당자', another, owner, '업무 분장 변경');
-          }
-        }
-        if (r() > 0.6) {
-          const prev = PLACES['보관'][Math.floor(r() * PLACES['보관'].length)];
-          if (prev !== place) {
-            H(dayBack(1 + Math.floor(r() * Math.min(25, Math.max(1, sinceCreatedDays - 1)))),
-              '위치 변경', '위치', prev, place, '');
-          }
-        }
-        if (usage.mode === 'manual' && r() > 0.5 && laser.hours > 100) {
-          const prevH = Math.round(laser.hours * (0.4 + r() * 0.3) * 10) / 10;
-          H(dayBack(1 + Math.floor(r() * 20)),
-            '사용시간 변경', '사용시간', prevH, laser.hours, '정기 집계 반영');
-        }
-        if (shipDate) {
-          H(LT.isoAt(shipDate, '10:30'), '출하', '출하 날짜', '', shipDate, place);
-        }
-        if (returnDate) {
-          H(LT.isoAt(returnDate, '16:10'), '회수', '회수 날짜', '', returnDate, '검수 후 입고');
-        }
-        if (usage.mode === 'fixed') {
-          H(LT.isoAt(returnDate, '16:30'), '사용시간 변경', '사용시간', '', laser.hours,
-            '회수 확정 · 출하~회수 ' + usage.days + '일 × 24h 최종 고정');
-        } else if (usage.mode === 'auto') {
-          H(LT.isoAt(shipDate, '10:40'), '사용시간 변경', '사용시간', '', laser.hours,
-            '출하~오늘 자동 계산 · ' + usage.days + '일 × 24h');
-        }
-        if (status === '점검') {
-          H(dayBack(1 + Math.floor(r() * 5)),
-            '점검', '상태', '보관', '점검', CHECK_NOTES[Math.floor(r() * CHECK_NOTES.length)]);
-        } else if (status === '테스트') {
-          H(dayBack(1 + Math.floor(r() * 4)),
-            '테스트', '상태', '보관', '테스트', '출하 전 성능 검증');
-        } else if (status === '대여') {
-          H(dayBack(2 + Math.floor(r() * 18)),
-            '대여', '상태', '보관', '대여', place);
-        } else if (status === '출하') {
-          H(dayBack(2 + Math.floor(r() * 30)),
-            '출하', '상태', '보관', '출하', '고객사 인도');
-        } else if (status === '폐기') {
-          H(dayBack(3 + Math.floor(r() * 80)),
-            '폐기', '상태', '보관', '폐기', '수명 종료 판정');
-        } else if (status === '보관' && !returnDate) {
-          H(new Date(created.getTime() + 86400000).toISOString(), '보관', '상태', '', '보관', '자산 등록 후 보관');
-        }
-
-        laser.history.sort((a, b) => new Date(a.at) - new Date(b.at));
-        lasers.push(laser);
-      }
+/* 기존 예시(LSR-) 데이터만 들어 있는 DB인지 판별합니다.
+   사용자가 직접 추가·수정한 시리얼이 하나라도 있으면 절대 건드리지 않습니다. */
+LT.isLegacySampleDb = function (db) {
+  if (!db || !Array.isArray(db.lasers)) return false;
+  if (!db.lasers.length) return false;               // 사용자가 전부 지운 상태는 되살리지 않음
+  const onlyLegacy = function (list) {
+    return (list || []).every(function (row) {
+      const laser = row && row.laser ? row.laser : row;
+      return LT.LEGACY_SAMPLE_SERIAL.test(String((laser && laser.serial) || '').trim());
     });
+  };
+  return onlyLegacy(db.lasers) && onlyLegacy(db.trash);
+};
 
+/* 구 예시 데이터(42건) → ESL100 85대 초기 데이터 자동 교체 대상인지 */
+LT.needsSeedMigration = function (db) {
+  if (!db || db.seedVersion === LT.SEED_VERSION) return false;
+  return LT.isLegacySampleDb(db);
+};
+
+LT.sample = (function () {
+  function build() {
+    const at = new Date().toISOString();
+    const lasers = LT.SEED_SERIALS.map(function (serial, i) {
+      const no = i + 1;
+      return {
+        id: LT.uid('lz'),
+        no: no,
+        serial: String(serial).trim(),
+        model: LT.SEED_MODEL,
+        status: '보관',
+        location: '',
+        owner: '',
+        hours: 0,
+        shipDate: '',
+        returnDate: '',
+        madeAt: '',
+        createdAt: at,
+        updatedAt: at,
+        memo: '',
+        history: [{
+          id: LT.uid('h'),
+          at: at,
+          type: '등록',
+          field: '',
+          from: '',
+          to: '',
+          note: LT.SEED_MODEL + ' 일괄 초기 등록',
+          actor: '관리자'
+        }]
+      };
+    });
     return {
       version: 1,
       app: 'LASER TRACKER',
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      nextNo: total + 1,
+      seedVersion: LT.SEED_VERSION,
+      createdAt: at,
+      updatedAt: at,
+      nextNo: lasers.length + 1,
       lasers: lasers,
       trash: [],
       settings: { operator: '관리자', pageSize: 10, lastBackupAt: '' }
@@ -1821,6 +1789,14 @@ LT.store = {
     if (!db || !Array.isArray(db.lasers)) {
       db = LT.sample.build();
       LT.storage.write(db);
+    } else if (LT.needsSeedMigration(db)) {
+      /* 이전 예시 데이터(42건 LSR-)만 있던 브라우저는 ESL100 85대 초기 데이터로 한 번만 교체합니다.
+         사용자가 추가·수정한 시리얼이 있으면 needsSeedMigration 이 false 라 손대지 않습니다. */
+      const legacyCount = db.lasers.length;
+      db = LT.sample.build();
+      LT.storage.write(db);
+      console.info('[LASER TRACKER] 기존 예시 ' + legacyCount + '건 → ' + LT.SEED_MODEL + ' ' + db.lasers.length + '대 초기 데이터로 교체');
+      if (LT.toast) LT.toast(LT.SEED_MODEL + ' ' + db.lasers.length + '대 초기 데이터로 정리했습니다.');
     }
     this.db = this.normalizeDb(db);
     this.persist('init', true);
@@ -1829,6 +1805,7 @@ LT.store = {
 
   normalizeDb(db) {
     db.version = db.version || 1;
+    db.seedVersion = db.seedVersion || '';
     db.trash = Array.isArray(db.trash) ? db.trash : [];
     db.settings = Object.assign({ operator: '관리자', pageSize: 10, lastBackupAt: '' }, db.settings || {});
     let maxNo = 0;
@@ -2094,11 +2071,14 @@ LT.store = {
     return { ok: true, counts: { lasers: next.lasers.length, trash: next.trash.length } };
   },
 
-  resetSample() {
+  resetSeed() {
     this.db = this.normalizeDb(LT.sample.build());
     this.persist('reset');
     return this.db.lasers.length;
   },
+
+  /* 하위 호환 */
+  resetSample() { return this.resetSeed(); },
 
   setSetting(key, value) {
     this.db.settings[key] = value;
@@ -3069,7 +3049,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       '</div>' +
       '<div class="modal-body"><div class="form-grid">' +
         '<div class="form-field"><label class="form-label" for="fSerial">Serial <span class="req">필수</span></label>' +
-          '<input class="input" id="fSerial" name="serial" value="' + v('serial') + '" placeholder="예: LSR-26-0101" autocomplete="off" maxlength="40">' +
+          '<input class="input" id="fSerial" name="serial" value="' + v('serial') + '" placeholder="예: ESH1909A01A0" autocomplete="off" maxlength="40">' +
           '<p class="form-error" id="serialError"></p></div>' +
         '<div class="form-field"><label class="form-label" for="fModel">모델</label>' +
           '<input class="input" id="fModel" name="model" value="' + v('model') + '" placeholder="예: Fiber Marking 30W" autocomplete="off" maxlength="40"></div>' +
@@ -3566,12 +3546,12 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
 
     q('resetBtn').addEventListener('click', () => {
       confirmDialog({
-        title: '샘플 데이터로 초기화할까요?',
-        message: '현재 레이저·이력·휴지통 데이터를 모두 지우고 예시 데이터 42건으로 되돌립니다. 먼저 백업하는 것을 권장합니다.',
+        title: '초기 데이터로 되돌릴까요?',
+        message: '현재 레이저·이력·휴지통 데이터를 모두 지우고 ' + LT.SEED_MODEL + ' ' + LT.SEED_SERIALS.length + '대 초기 데이터로 되돌립니다. 먼저 백업하는 것을 권장합니다.',
         confirmLabel: '초기화',
         danger: true,
         onConfirm() {
-          const n = LT.store.resetSample();
+          const n = LT.store.resetSeed();
           state.selected.clear();
           state.page = 1;
           state.hPage = 1;
@@ -3579,7 +3559,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
           state.search = '';
           flashSave();
           renderAll();
-          LT.toast('샘플 데이터 ' + n + '건으로 초기화했습니다.');
+          LT.toast(LT.SEED_MODEL + ' ' + n + '대 초기 데이터로 되돌렸습니다.');
         }
       });
     });
