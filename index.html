@@ -455,6 +455,7 @@ select:focus { border-color: rgba(74, 111, 165, 0.55); box-shadow: 0 0 0 3.5px v
 .col-no { width: 74px; }
 .col-hours { width: 126px; }
 .col-date { width: 118px; }
+.col-period { width: 214px; }
 .col-act { width: 108px; text-align: right; }
 .cell-no { font-family: var(--mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .cell-serial { font-family: var(--mono); font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; }
@@ -468,6 +469,15 @@ select:focus { border-color: rgba(74, 111, 165, 0.55); box-shadow: 0 0 0 3.5px v
 .hours-tag.invalid { color: var(--danger); background: var(--danger-soft); }
 .cell-date { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 12.5px; }
 .cell-date.empty { color: var(--ink-4); }
+/* 출하 · 회수 1차/2차 — 2차가 있으면 두 줄로 쌓아 한눈에 */
+.cell-period { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 11.5px; line-height: 1.5; }
+.cell-period .per-line { display: block; white-space: nowrap; }
+.cell-period .per-line em { font-style: normal; font-size: 9.5px; font-weight: 640; letter-spacing: 0.02em; color: var(--ink-4); margin-right: 5px; }
+.cell-period .per-tilde { color: var(--ink-4); }
+.cell-period .dim { font-size: 12.5px; }
+.d-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.d-breakdown { font-size: 12px; font-weight: 620; color: var(--ink); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.d-base { font-size: 10.5px; font-weight: 500; color: var(--ink-3); margin-left: 5px; }
 .row-actions { display: flex; justify-content: flex-end; gap: 2px; opacity: 0.5; transition: opacity 0.16s; }
 .data-table tbody tr:hover .row-actions { opacity: 1; }
 .icon-btn {
@@ -898,6 +908,7 @@ select.input {
   .select-field { flex: 1; }
   .select-field select { flex: 1; }
   .d-grid { grid-template-columns: 1fr; }
+  .d-grid.d-grid-4 { grid-template-columns: 1fr 1fr; }
   .setting-row { flex-direction: column; align-items: flex-start; gap: 8px; }
   .kv-list > div { flex-direction: column; align-items: flex-start; gap: 3px; }
   .kv-list dd { text-align: left; }
@@ -941,7 +952,7 @@ select.input {
       "check no   status hours"
       "serial serial serial serial"
       "loc loc owner owner"
-      "ship ship ret act";
+      "period period period act";
     align-items: center;
     gap: 7px 8px;
     margin: 0 0 10px;
@@ -966,12 +977,9 @@ select.input {
   .data-table tbody td.cell-owner { grid-area: owner; text-align: right; color: var(--ink-3); font-size: 11.5px; max-width: none; }
   .data-table tbody td.cell-loc::before { content: "위치 "; color: var(--ink-4); }
   .data-table tbody td.cell-owner::before { content: "담당 "; color: var(--ink-4); }
+  .data-table tbody td.cell-period { grid-area: period; font-size: 11px; color: var(--ink-2); letter-spacing: -0.01em; align-self: end; }
+  .data-table tbody td.cell-period .per-line em { font-size: 9px; }
   .data-table tbody td.cell-date { font-size: 11.5px; color: var(--ink-2); letter-spacing: -0.01em; }
-  .data-table tbody td.cell-date.ship { grid-area: ship; }
-  .data-table tbody td.cell-date.ret { grid-area: ret; }
-  .data-table tbody td.cell-date::before { color: var(--ink-4); }
-  .data-table tbody td.cell-date.ship::before { content: "출하 "; }
-  .data-table tbody td.cell-date.ret::before { content: "회수 "; }
   .data-table tbody td.col-act { grid-area: act; width: auto; text-align: right; position: static; background: transparent; box-shadow: none; padding-left: 0 !important; }
   .data-table tbody td.col-act .row-actions { opacity: 1; gap: 4px; }
   .data-table tbody td.col-act .icon-btn { width: 34px; height: 34px; background: rgba(20, 24, 33, 0.045); border-radius: 9px; }
@@ -1154,8 +1162,7 @@ select.input {
               <th>위치</th>
               <th>담당자</th>
               <th class="col-hours">사용시간</th>
-              <th class="col-date">출하 날짜</th>
-              <th class="col-date">회수 날짜</th>
+              <th class="col-period">출하 · 회수 (1차 / 2차)</th>
               <th class="col-act"></th>
             </tr>
           </thead>
@@ -1354,7 +1361,7 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>2.1.0 · Phase 02 · ESL100 85대</dd></div>
+          <div><dt>버전</dt><dd>2.2.0 · Phase 03 · ESL100 85대 실물 관리대장</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
           <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 설정</dd></div>
@@ -1414,7 +1421,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '2.1.0';
+LT.APP_VERSION = '2.2.0';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '폐기'];
 
 LT.STATUS_META = {
@@ -1486,9 +1493,10 @@ LT.fmtHours = function (h) {
   return n.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
 };
 /* ---- 출하·회수 기반 사용시간 (KST 날짜 기준) ----------------------------------
-   · 출하+회수 날짜가 있으면  → 출하~회수 기간으로 최종 고정
-   · 출하 날짜만 있으면        → 출하~오늘까지 자동 계산 (렌더링 시점마다 재계산)
-   · 출하 날짜가 없으면        → 저장된 사용시간(수동 입력) 그대로 사용
+   · 1차: 출하+회수 날짜가 있으면 → 출하~회수 기간으로 최종 고정
+           출하 날짜만 있으면      → 출하~오늘까지 자동 계산 (렌더링 시점마다 재계산)
+   · 2차: 같은 규칙으로 한 번 더 계산해 1차 + 2차를 합산
+   · 출하 날짜가 하나도 없으면    → 저장된 사용시간(수동 입력) 그대로 사용
    ------------------------------------------------------------------------- */
 LT.todayKST = function () {
   const now = new Date();
@@ -1503,46 +1511,77 @@ LT.daysBetween = function (from, to) {
   const tb = Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10));
   return Math.round((tb - ta) / 86400000);
 };
+/* 한 번의 출하~회수 기간(1차/2차 공통) */
+LT.periodInfo = function (ship, ret, today) {
+  const s = LT.normDate(ship);
+  const r = LT.normDate(ret);
+  const t = today || LT.todayKST();
+  if (!s) return { has: false, ship: '', ret: '', days: 0, hours: 0, open: false, invalid: false };
+  if (r) {
+    if (r < s) return { has: true, ship: s, ret: r, days: 0, hours: 0, open: false, invalid: true };
+    const days = LT.daysBetween(s, r);
+    return { has: true, ship: s, ret: r, days: days, hours: days * 24, open: false, invalid: false };
+  }
+  const days = Math.max(0, LT.daysBetween(s, t));
+  return { has: true, ship: s, ret: '', days: days, hours: days * 24, open: true, invalid: false };
+};
+
+LT.periodCaption = function (label, p, today) {
+  if (!p || !p.has) return '';
+  if (p.invalid) return label + ' 회수(' + p.ret + ')가 출하(' + p.ship + ')보다 빠름 · 0h';
+  if (p.open) return label + ' ' + p.ship + ' ~ 오늘(' + today + ') · ' + p.days + '일 × 24h = ' + LT.fmtHours(p.hours) + 'h';
+  return label + ' ' + p.ship + ' ~ ' + p.ret + ' · ' + p.days + '일 × 24h = ' + LT.fmtHours(p.hours) + 'h';
+};
+
 LT.usageInfo = function (laser) {
   laser = laser || {};
-  const ship = LT.normDate(laser.shipDate);
-  const ret = LT.normDate(laser.returnDate);
-  const manualHours = Math.max(0, Number(laser.hours) || 0);
   const today = LT.todayKST();
-  if (ship && ret) {
-    if (ret < ship) {
-      return {
-        hours: 0, days: 0, mode: 'invalid', label: '확인',
-        shipDate: ship, returnDate: ret,
-        caption: '회수 날짜(' + ret + ')가 출하 날짜(' + ship + ')보다 빠릅니다 · 사용시간 0h',
-        short: '날짜 확인'
-      };
-    }
-    const days = LT.daysBetween(ship, ret);
-    const hours = days * 24;
+  const manualHours = Math.max(0, Number(laser.hours) || 0);
+  const p1 = LT.periodInfo(laser.shipDate, laser.returnDate, today);
+  const p2 = LT.periodInfo(laser.shipDate2, laser.returnDate2, today);
+
+  if (!p1.has && !p2.has) {
     return {
-      hours: hours, days: days, mode: 'fixed', label: '확정',
-      shipDate: ship, returnDate: ret,
-      caption: '출하 ' + ship + ' ~ 회수 ' + ret + ' · ' + days + '일 × 24h = ' + LT.fmtHours(hours) + 'h 최종 고정',
-      short: '회수 확정'
+      hours: manualHours, days: null, mode: 'manual', label: '',
+      p1: p1, p2: p2, period1Hours: 0, period2Hours: 0,
+      shipDate: '', returnDate: '', shipDate2: '', returnDate2: '',
+      caption: '출하·회수 날짜 없이 직접 입력한 사용시간',
+      short: '직접 입력'
     };
   }
-  if (ship) {
-    const days = Math.max(0, LT.daysBetween(ship, today));
-    const hours = days * 24;
-    return {
-      hours: hours, days: days, mode: 'auto', label: '자동',
-      shipDate: ship, returnDate: '',
-      caption: '출하 ' + ship + ' ~ 오늘(' + today + ') · ' + days + '일 × 24h = ' + LT.fmtHours(hours) + 'h 자동 계산',
-      short: '출하~오늘 자동'
-    };
-  }
+
+  const h1 = Math.max(0, p1.hours);
+  const h2 = Math.max(0, p2.hours);
+  const hours = h1 + h2;
+  const days = (p1.days || 0) + (p2.days || 0);
+  const invalid = !!((p1.has && p1.invalid) || (p2.has && p2.invalid));
+  const open = !!((p1.has && p1.open) || (p2.has && p2.open));
+  const fixed = !!((p1.has && !p1.open && !p1.invalid) || (p2.has && !p2.open && !p2.invalid));
+  const mode = invalid ? 'invalid' : (open ? 'auto' : 'fixed');
+
+  const parts = [];
+  if (p1.has) parts.push(LT.periodCaption('1차', p1, today));
+  if (p2.has) parts.push(LT.periodCaption('2차', p2, today));
+
   return {
-    hours: manualHours, days: null, mode: 'manual', label: '',
-    shipDate: '', returnDate: '',
-    caption: '출하·회수 날짜 없이 직접 입력한 사용시간',
-    short: '직접 입력'
+    hours: hours, days: days, mode: mode,
+    label: mode === 'invalid' ? '확인' : (mode === 'auto' ? '자동' : '확정'),
+    p1: p1, p2: p2, period1Hours: h1, period2Hours: h2,
+    shipDate: p1.ship, returnDate: p1.ret, shipDate2: p2.ship, returnDate2: p2.ret,
+    caption: parts.filter(Boolean).join(' + ') + ' = 총 ' + LT.fmtHours(hours) + 'h' +
+      (mode === 'fixed' ? ' · 최종 고정' : (mode === 'auto' ? ' · 오늘 기준 자동 계산' : ' · 날짜 확인 필요')),
+    short: mode === 'invalid' ? '날짜 확인'
+      : (open ? (fixed ? '1차 확정 · 2차 자동' : '출하~오늘 자동') : '회수 확정')
   };
+};
+
+/* 1차 + 2차 = 총 Xh 요약 (상세·입력 폼 공통) */
+LT.usageBreakdown = function (info) {
+  if (!info || info.mode === 'manual') return '출하·회수 날짜 없음 · 직접 입력 사용';
+  const parts = [];
+  if (info.p1 && info.p1.has) parts.push('1차 ' + LT.fmtHours(info.period1Hours) + 'h');
+  if (info.p2 && info.p2.has) parts.push('2차 ' + LT.fmtHours(info.period2Hours) + 'h');
+  return parts.join(' + ') + ' = 총 ' + LT.fmtHours(info.hours) + 'h';
 };
 LT.usageHours = function (laser) { return LT.usageInfo(laser).hours; };
 
@@ -1617,96 +1656,119 @@ LT.storage = {
   bytes() { try { return (localStorage.getItem(this.KEY) || '').length; } catch (e) { return 0; } }
 };
 
-/* ---------------- seed data · ESL100 85대 ---------------- */
-LT.SEED_VERSION = 'esl100_85_v1';
+/* ---------------- seed data · ESL100 실물 관리대장 85대 ---------------- */
+LT.SEED_VERSION = 'esl100_85_real_v2';
+LT.SEED_PREV_VERSIONS = ['esl100_85_v1'];
 LT.SEED_MODEL = 'ESL100';
-LT.SEED_SERIALS = [
-  'ESH1909A01A0',
-  'ESH2007A02A0',
-  'ESH2009A03A0',
-  'ESH2010A04A0',
-  'ESH2011A05A4',
-  'ESH2101A06A0',
-  'ESH2104A07A0',
-  'ESH2104A08A0',
-  'ESH2103A09A0',
-  'ESH2107A10A4',
-  'ESH2104A11A0',
-  'ESH2108A12A0',
-  'ESH2206A13A2',
-  'ESH2109A14A2',
-  'ESH2109A15A2',
-  'ESH2109A16A4',
-  'ESH2110A17A2',
-  'ESH2202A18A3',
-  'ESH2203A19A4',
-  'ESH2203A20A2',
-  'ESH2203A21A2',
-  'ESH2205A22A4',
-  'ESH2206A23A4',
-  'ESH2208A24A4',
-  'ESH2208A25A3',
-  'ESH2210A26A4',
-  'ESH2209A27A4',
-  'ESH2212A28A3',
-  'ESH2301A29A4',
-  'ESH2304A30A4',
-  'ESH2305A31A4',
-  'ESH2308A32A4',
-  'ESH2307A33A4',
-  'ESH2309A34A5',
-  'ESH2311A35A5',
-  'ESH2312A36A5',
-  'ESH2404A37A6',
-  'ESH2404A38A6',
-  'ESH2404A39A6',
-  'ESH2403A40A6',
-  'ESH2405A41A6',
-  'ESH2405A42A6',
-  'ESH2407A43A6',
-  'ESH2407A44A6',
-  'ESH2407A45A6',
-  'ESH2408A46A6',
-  'ESH2409A47A6',
-  'ESH2410A48A6',
-  'ESH2411A49A6',
-  'ESH2412A50A6',
-  'ESH2412A51A6',
-  'ESH2412A52A6',
-  'ESH2412A53A6',
-  'ESH2501A54A6',
-  'ESH2502A55A6',
-  'ESH2502A56A6',
-  'ESH2502A57A6',
-  'ESH2502A58A6',
-  'ESH2503A59A6',
-  'ESH2503A60A6',
-  'ESH2504A61A6',
-  'ESH2504A62A6',
-  'ESH2504A63A6',
-  'ESH2504A64A6',
-  'ESH2504A65A6',
-  'ESH2505A66A6',
-  'ESH2505A67A6',
-  'ESH2505A68A6',
-  'ESH2506A69A6',
-  'ESH2506A70A6',
-  'ESH2507A71A6',
-  'ESH2507A72A6',
-  'ESH2509A73A6',
-  'ESH2509A74A6',
-  'ESH2511A75A6',
-  'ESH2511A76A6',
-  'ESH2601A77A6',
-  'ESH2601A78A6',
-  'ESH2605A79A6',
-  'ESH2606A80A6',
-  'ESH2607A81A6',
-  'ESH2608A82A6',
-  'ESH2608A83A6',
-  'ESH2611A84A6',
-  'ESH2611A85A6',
+LT.SEED_SOURCE = 'ESL100 실물 관리대장 · 2026-12-03 기준 85대';
+/* [NO, Serial, 분류(6종), 상세상태, 현재위치, 1차 출하, 1차 회수, 2차 출하, 2차 회수]
+   상세상태는 관리대장 원문 표기를 그대로 담고, 비어 있으면 분류명을 그대로 표시합니다. */
+LT.SEED_UNITS = [
+  [1, 'ESH1909A01A0', '폐기', '', '폐기', '', '', '', ''],
+  [2, 'ESH2007A02A0', '폐기', '', '폐기', '', '', '', ''],
+  [3, 'ESH2009A03A0', '폐기', '', '폐기', '2020-10-06', '', '', ''],
+  [4, 'ESH2010A04A0', '폐기', '', '폐기', '', '', '', ''],
+  [5, 'ESH2011A05A4', '보관', '보관[사내활용]', '레이저팀', '2021-12-09', '', '', ''],
+  [6, 'ESH2101A06A0', '보관', '보관[사내활용]', '레이저팀', '2021-07-18', '', '', ''],
+  [7, 'ESH2104A07A0', '출하', '', 'EOTW', '2021-06-01', '', '', ''],
+  [8, 'ESH2104A08A0', '폐기', '', '폐기', '', '', '', ''],
+  [9, 'ESH2103A09A0', '출하', '', 'PTI', '2021-05-12', '', '', ''],
+  [10, 'ESH2107A10A4', '폐기', '', '폐기', '2021-09-15', '2022-11-21', '2023-04-24', '2025-04-29'],
+  [11, 'ESH2104A11A0', '출하', '', 'PTI', '2021-05-12', '', '', ''],
+  [12, 'ESH2108A12A0', '보관', '보관[폐기예정]', '공정실', '2021-09-17', '2022-01-17', '2022-04-28', '2024-08-13'],
+  [13, 'ESH2206A13A2', '폐기', '', '폐기', '2022-08-15', '2025-04-09', '', ''],
+  [14, 'ESH2109A14A2', '보관', '보관[폐기예정]', '4층창고', '2022-04-29', '2023-11-30', '', ''],
+  [15, 'ESH2109A15A2', '점검', '개발[사업부]', '공정실', '2021-12-20', '2022-03-08', '2022-08-26', '2024-08-15'],
+  [16, 'ESH2109A16A4', '폐기', '', '폐기', '2022-08-09', '2022-10-05', '2023-07-14', '2025-04-16'],
+  [17, 'ESH2110A17A2', '보관', '보관[폐기예정]', '레이저팀', '2022-04-26', '', '', ''],
+  [18, 'ESH2202A18A3', '폐기', '', '폐기', '2023-04-04', '2025-11-19', '', ''],
+  [19, 'ESH2203A19A4', '보관', '', '레이저팀', '2022-03-04', '2022-09-08', '2023-04-17', '2024-10-18'],
+  [20, 'ESH2203A20A2', '폐기', '', '폐기', '2022-07-21', '', '', ''],
+  [21, 'ESH2203A21A2', '점검', '개발[공정]', '공정실', '2022-07-22', '2024-09-01', '', ''],
+  [22, 'ESH2205A22A4', '폐기', '', '폐기', '', '', '', ''],
+  [23, 'ESH2206A23A4', '출하', '', 'SD', '2023-06-30', '2023-12-13', '2024-04-01', ''],
+  [24, 'ESH2208A24A4', '출하', '', 'ATK5', '2024-03-01', '2024-04-24', '2024-10-04', ''],
+  [25, 'ESH2208A25A3', '점검', '개발[공정]', '공정실', '2022-12-09', '2024-08-15', '', ''],
+  [26, 'ESH2210A26A4', '보관', '', '레이저팀', '2024-09-05', '2026-06-16', '', ''],
+  [27, 'ESH2209A27A4', '폐기', '', '폐기', '2023-10-10', '2025-05-08', '', ''],
+  [28, 'ESH2212A28A3', '테스트', 'UV80W Test', '레이저팀', '2023-08-16', '2024-06-07', '', ''],
+  [29, 'ESH2301A29A4', '폐기', '', '폐기', '2023-02-09', '2024-10-01', '', ''],
+  [30, 'ESH2304A30A4', '출하', '', 'PTI', '2023-10-27', '', '', ''],
+  [31, 'ESH2305A31A4', '점검', 'Refurbish', '레이저팀', '2024-01-11', '2024-06-03', '', ''],
+  [32, 'ESH2308A32A4', '출하', '', 'PTI', '2023-10-27', '', '', ''],
+  [33, 'ESH2307A33A4', '보관', '보관[폐기예정]', '레이저팀', '2023-11-03', '2024-03-20', '', ''],
+  [34, 'ESH2309A34A5', '보관', '보관[폐기예정]', '레이저팀', '2024-02-15', '2025-12-19', '', ''],
+  [35, 'ESH2311A35A5', '출하', '', 'ATK5', '2023-12-04', '', '', ''],
+  [36, 'ESH2312A36A5', '점검', 'Refurbish', 'Soleo', '2024-05-16', '2024-08-30', '', ''],
+  [37, 'ESH2404A37A6', '출하', '', 'INV', '2024-08-12', '', '', ''],
+  [38, 'ESH2404A38A6', '출하', '', 'Silicon BOX', '2024-06-10', '', '', ''],
+  [39, 'ESH2404A39A6', '출하', '', '레이저팀', '2024-08-20', '2026-01-23', '2026-06-16', ''],
+  [40, 'ESH2403A40A6', '출하', '', 'Fujitsu', '2024-04-20', '', '', ''],
+  [41, 'ESH2405A41A6', '출하', '', 'SCK', '2024-08-12', '', '', ''],
+  [42, 'ESH2405A42A6', '출하', '', 'ATT', '2024-06-28', '', '', ''],
+  [43, 'ESH2407A43A6', '폐기', '', '폐기', '2024-07-15', '2026-01-12', '', ''],
+  [44, 'ESH2407A44A6', '출하', '', 'ATK5', '2024-08-27', '2026-08-01', '', ''],
+  [45, 'ESH2407A45A6', '출하', '', 'ATK4', '2024-12-09', '', '', ''],
+  [46, 'ESH2408A46A6', '출하', '', 'STS', '2024-12-17', '', '', ''],
+  [47, 'ESH2409A47A6', '출하', '', 'ATT', '2024-09-30', '2025-12-19', '', ''],
+  [48, 'ESH2410A48A6', '출하', '', 'Silicon BOX', '2024-11-08', '', '', ''],
+  [49, 'ESH2411A49A6', '테스트', '', '레이저팀', '2026-11-01', '', '', ''],
+  [50, 'ESH2412A50A6', '출하', '', 'OVT', '2025-01-18', '', '', ''],
+  [51, 'ESH2412A51A6', '출하', '', 'ASEK', '2025-02-07', '', '', ''],
+  [52, 'ESH2412A52A6', '테스트', '', '레이저팀', '2025-02-14', '2026-04-07', '', ''],
+  [53, 'ESH2412A53A6', '출하', '', 'ATK5', '2025-01-03', '', '', ''],
+  [54, 'ESH2501A54A6', '출하', '', 'ATK5', '2026-07-13', '', '', ''],
+  [55, 'ESH2502A55A6', '출하', '', 'ATK4', '2025-03-24', '', '', ''],
+  [56, 'ESH2502A56A6', '출하', '', 'ATK4', '2025-03-26', '', '', ''],
+  [57, 'ESH2502A57A6', '출하', '', 'ATK5', '2025-02-28', '', '', ''],
+  [58, 'ESH2502A58A6', '테스트', '', '레이저팀', '2025-03-07', '2026-07-25', '', ''],
+  [59, 'ESH2503A59A6', '점검', '개발[사업부]', 'Grooving', '', '', '', ''],
+  [60, 'ESH2503A60A6', '출하', '', 'ATK5', '2025-04-09', '', '', ''],
+  [61, 'ESH2504A61A6', '테스트', '평가 중', '레이저팀', '2025-05-08', '', '', ''],
+  [62, 'ESH2504A62A6', '출하', '', 'SCK', '2025-04-22', '2026-07-22', '', ''],
+  [63, 'ESH2504A63A6', '출하', '', 'SCK', '2025-05-13', '', '', ''],
+  [64, 'ESH2504A64A6', '출하', '', 'SJ-Semi', '2025-06-11', '', '', ''],
+  [65, 'ESH2504A65A6', '출하', '', 'SCK', '2025-05-08', '2025-11-03', '2026-07-21', ''],
+  [66, 'ESH2505A66A6', '출하', '', 'ASEK', '2025-06-05', '', '2026-01-12', ''],
+  [67, 'ESH2505A67A6', '출하', '', 'SJ-Semi', '2025-10-14', '', '', ''],
+  [68, 'ESH2505A68A6', '출하', '', '상해지사', '2025-11-28', '', '', ''],
+  [69, 'ESH2506A69A6', '출하', '', '삼성', '2026-01-15', '', '', ''],
+  [70, 'ESH2506A70A6', '출하', '', 'ATK5', '2025-09-02', '2026-07-13', '', ''],
+  [71, 'ESH2507A71A6', '출하', '', '레이저팀', '2025-08-14', '2026-11-26', '', ''],
+  [72, 'ESH2507A72A6', '출하', '', 'ASEK', '2025-07-25', '', '', ''],
+  [73, 'ESH2509A73A6', '출하', '', 'ATK5', '2025-11-28', '', '', ''],
+  [74, 'ESH2509A74A6', '출하', '', 'ATK5', '2026-04-27', '', '', ''],
+  [75, 'ESH2511A75A6', '출하', '', 'ATK5', '2026-05-11', '', '', ''],
+  [76, 'ESH2511A76A6', '출하', '', 'ASEK', '2026-04-07', '', '', ''],
+  [77, 'ESH2601A77A6', '출하', '', 'SCK', '2026-05-21', '', '', ''],
+  [78, 'ESH2601A78A6', '출하', '', 'ATK5', '2026-08-01', '', '', ''],
+  [79, 'ESH2605A79A6', '테스트', '가공평가완료', 'Grooving', '', '', '', ''],
+  [80, 'ESH2606A80A6', '출하', '', 'ATK5', '2026-07-30', '', '', ''],
+  [81, 'ESH2607A81A6', '출하', '', 'ATK5', '', '', '', ''],
+  [82, 'ESH2608A82A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
+  [83, 'ESH2608A83A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
+  [84, 'ESH2611A84A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
+  [85, 'ESH2611A85A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
 ];
+LT.SEED_SERIALS = LT.SEED_UNITS.map(function (u) { return u[1]; });
+
+/* 관리대장 상태 표기 → 6개 기본 분류 */
+LT.STATUS_MAP = {
+  '출하': '출하', '폐기': '폐기',
+  '보관': '보관', '보관[사내활용]': '보관', '보관[폐기예정]': '보관',
+  '테스트': '테스트', 'UV80W Test': '테스트', '평가 중': '테스트', '평가중': '테스트', '가공평가완료': '테스트',
+  '개발[사업부]': '점검', '개발[공정]': '점검', 'Refurbish': '점검', '점검': '점검',
+  '대여': '대여'
+};
+LT.statusOf = function (detail) {
+  const d = String(detail == null ? '' : detail).trim();
+  return LT.STATUS_MAP[d] || '보관';
+};
+/* 화면·엑셀에 그대로 보여줄 상태 라벨 (상세 표기 우선) */
+LT.detailLabel = function (laser) {
+  if (!laser) return '';
+  return String(laser.detailStatus || laser.status || '').trim();
+};
 /* 이전 버전의 예시 데이터 시리얼 형식 (LSR-26-0001) — 마이그레이션 판별에만 사용 */
 LT.LEGACY_SAMPLE_SERIAL = /^LSR-\d{2}-\d{4}$/;
 
@@ -1724,28 +1786,52 @@ LT.isLegacySampleDb = function (db) {
   return onlyLegacy(db.lasers) && onlyLegacy(db.trash);
 };
 
-/* 구 예시 데이터(42건) → ESL100 85대 초기 데이터 자동 교체 대상인지 */
+/* 손대지 않은 초기 데이터인지 — 시리얼·상태·날짜·메모·휴지통이 모두 초기 그대로 */
+LT.isUntouchedSeedDb = function (db) {
+  if (!db || !Array.isArray(db.lasers)) return false;
+  if (db.lasers.length !== LT.SEED_UNITS.length) return false;   // 사용자가 추가·삭제한 흔적
+  if ((db.trash || []).length) return false;
+  return db.lasers.every(function (l) {
+    if (LT.SEED_SERIALS.indexOf(String(l.serial || '').trim()) < 0) return false;
+    if (l.status !== '보관') return false;
+    if (l.detailStatus || l.location || l.owner || l.memo || l.madeAt) return false;
+    if (l.shipDate || l.returnDate || l.shipDate2 || l.returnDate2) return false;
+    if (Number(l.hours)) return false;
+    const h = Array.isArray(l.history) ? l.history : [];
+    return h.length === 0 || (h.length === 1 && h[0].type === '등록');
+  });
+};
+
+/* 초기 데이터 → 실물 관리대장 자동 교체 대상인지
+   · 예전 예시(LSR- 42건)만 있거나
+   · 직전 초기 데이터(esl100_85_v1)를 사용자가 손대지 않은 경우 */
 LT.needsSeedMigration = function (db) {
   if (!db || db.seedVersion === LT.SEED_VERSION) return false;
-  return LT.isLegacySampleDb(db);
+  if (LT.isLegacySampleDb(db)) return true;
+  if (LT.SEED_PREV_VERSIONS.indexOf(db.seedVersion) >= 0 && LT.isUntouchedSeedDb(db)) return true;
+  return false;
 };
 
 LT.sample = (function () {
   function build() {
     const at = new Date().toISOString();
-    const lasers = LT.SEED_SERIALS.map(function (serial, i) {
-      const no = i + 1;
-      return {
+    const lasers = LT.SEED_UNITS.map(function (u) {
+      const no = u[0], serial = String(u[1]).trim(), status = u[2];
+      const detailStatus = u[3] || '';
+      const laser = {
         id: LT.uid('lz'),
         no: no,
-        serial: String(serial).trim(),
+        serial: serial,
         model: LT.SEED_MODEL,
-        status: '보관',
-        location: '',
+        status: status,
+        detailStatus: detailStatus,
+        location: u[4] || '',
         owner: '',
         hours: 0,
-        shipDate: '',
-        returnDate: '',
+        shipDate: u[5] || '',
+        returnDate: u[6] || '',
+        shipDate2: u[7] || '',
+        returnDate2: u[8] || '',
         madeAt: '',
         createdAt: at,
         updatedAt: at,
@@ -1757,10 +1843,24 @@ LT.sample = (function () {
           field: '',
           from: '',
           to: '',
-          note: LT.SEED_MODEL + ' 일괄 초기 등록',
+          note: LT.SEED_MODEL + ' 실물 관리대장 일괄 등록',
           actor: '관리자'
         }]
       };
+      const info = LT.usageInfo(laser);
+      laser.hours = info.mode === 'manual' ? 0 : info.hours;
+      const event = function (date, time, type, field, note) {
+        laser.history.push({
+          id: LT.uid('h'), at: LT.isoAt(date, time), type: type,
+          field: field, from: '', to: date, note: note, actor: '관리자'
+        });
+      };
+      if (laser.shipDate) event(laser.shipDate, '10:30', '출하', '1차 출하일', '1차 출하');
+      if (laser.returnDate) event(laser.returnDate, '16:10', '회수', '1차 회수일', '1차 회수');
+      if (laser.shipDate2) event(laser.shipDate2, '10:30', '출하', '2차 출하일', '2차 출하');
+      if (laser.returnDate2) event(laser.returnDate2, '16:10', '회수', '2차 회수일', '2차 회수');
+      laser.history.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+      return laser;
     });
     return {
       version: 1,
@@ -1790,13 +1890,14 @@ LT.store = {
       db = LT.sample.build();
       LT.storage.write(db);
     } else if (LT.needsSeedMigration(db)) {
-      /* 이전 예시 데이터(42건 LSR-)만 있던 브라우저는 ESL100 85대 초기 데이터로 한 번만 교체합니다.
-         사용자가 추가·수정한 시리얼이 있으면 needsSeedMigration 이 false 라 손대지 않습니다. */
+      /* 예전 예시(LSR- 42건)만 있던 브라우저, 또는 직전 초기 데이터(esl100_85_v1)를
+         손대지 않고 그대로 쓰던 브라우저는 실물 관리대장 85대로 한 번만 교체합니다.
+         사용자가 추가·수정한 흔적이 있으면 needsSeedMigration 이 false 라 손대지 않습니다. */
       const legacyCount = db.lasers.length;
       db = LT.sample.build();
       LT.storage.write(db);
       console.info('[LASER TRACKER] 기존 예시 ' + legacyCount + '건 → ' + LT.SEED_MODEL + ' ' + db.lasers.length + '대 초기 데이터로 교체');
-      if (LT.toast) LT.toast(LT.SEED_MODEL + ' ' + db.lasers.length + '대 초기 데이터로 정리했습니다.');
+      if (LT.toast) LT.toast(LT.SEED_MODEL + ' ' + db.lasers.length + '대, 실물 관리대장 데이터로 채웠습니다.');
     }
     this.db = this.normalizeDb(db);
     this.persist('init', true);
@@ -1811,14 +1912,19 @@ LT.store = {
     let maxNo = 0;
     db.lasers = (db.lasers || []).map((l) => {
       const laser = Object.assign({
-        id: LT.uid('lz'), no: 0, serial: '', model: '', status: '보관', location: '', owner: '',
-        hours: 0, shipDate: '', returnDate: '', madeAt: '', createdAt: new Date().toISOString(),
+        id: LT.uid('lz'), no: 0, serial: '', model: '', status: '보관', detailStatus: '',
+        location: '', owner: '', hours: 0, shipDate: '', returnDate: '', shipDate2: '',
+        returnDate2: '', madeAt: '', createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(), memo: '', history: []
       }, l);
       laser.hours = Number(laser.hours) || 0;
       laser.history = Array.isArray(laser.history) ? laser.history : [];
+      laser.detailStatus = String(laser.detailStatus || '').trim();
+      if (LT.STATUSES.indexOf(laser.status) < 0) laser.status = LT.statusOf(laser.status);
       laser.shipDate = LT.normDate(laser.shipDate);
       laser.returnDate = LT.normDate(laser.returnDate);
+      laser.shipDate2 = LT.normDate(laser.shipDate2);
+      laser.returnDate2 = LT.normDate(laser.returnDate2);
       laser.madeAt = LT.normDate(laser.madeAt);
       maxNo = Math.max(maxNo, Number(laser.no) || 0);
       return laser;
@@ -1879,11 +1985,14 @@ LT.store = {
       serial: String(data.serial || '').trim(),
       model: String(data.model || '').trim(),
       status: LT.STATUSES.includes(data.status) ? data.status : '보관',
+      detailStatus: String(data.detailStatus || '').trim(),
       location: String(data.location || '').trim(),
       owner: String(data.owner || '').trim(),
       hours: Math.max(0, Number(data.hours) || 0),
       shipDate: LT.normDate(data.shipDate),
       returnDate: LT.normDate(data.returnDate),
+      shipDate2: LT.normDate(data.shipDate2),
+      returnDate2: LT.normDate(data.returnDate2),
       madeAt: LT.normDate(data.madeAt),
       createdAt: now,
       updatedAt: now,
@@ -1897,18 +2006,22 @@ LT.store = {
       this.pushHistory(laser, { at: LT.isoAt(laser.madeAt), type: '제작', field: '제작일', to: laser.madeAt, note: laser.model ? laser.model + ' 제작 완료' : '제작 완료' });
     }
     if (laser.shipDate) {
-      this.pushHistory(laser, { at: LT.isoAt(laser.shipDate, '10:30'), type: '출하', field: '출하 날짜', to: laser.shipDate });
+      this.pushHistory(laser, { at: LT.isoAt(laser.shipDate, '10:30'), type: '출하', field: '1차 출하일', to: laser.shipDate });
     }
     if (laser.returnDate) {
-      this.pushHistory(laser, { at: LT.isoAt(laser.returnDate, '16:10'), type: '회수', field: '회수 날짜', to: laser.returnDate });
+      this.pushHistory(laser, { at: LT.isoAt(laser.returnDate, '16:10'), type: '회수', field: '1차 회수일', to: laser.returnDate });
+    }
+    if (laser.shipDate2) {
+      this.pushHistory(laser, { at: LT.isoAt(laser.shipDate2, '10:30'), type: '출하', field: '2차 출하일', to: laser.shipDate2 });
+    }
+    if (laser.returnDate2) {
+      this.pushHistory(laser, { at: LT.isoAt(laser.returnDate2, '16:10'), type: '회수', field: '2차 회수일', to: laser.returnDate2 });
     }
     if (usage.mode !== 'manual') {
       this.pushHistory(laser, {
-        at: LT.isoAt(usage.returnDate || usage.shipDate, usage.returnDate ? '16:30' : '10:40'),
+        at: LT.isoAt(usage.returnDate2 || usage.returnDate || usage.shipDate2 || usage.shipDate, '17:00'),
         type: '사용시간 변경', field: '사용시간', from: '', to: laser.hours,
-        note: usage.mode === 'fixed'
-          ? '회수 확정 · 출하~회수 ' + usage.days + '일 × 24h 최종 고정'
-          : '출하~오늘 자동 계산 · ' + usage.days + '일 × 24h'
+        note: '출하·회수 기간 산출 · ' + LT.usageBreakdown(usage)
       });
     }
     laser.history.sort((a, b) => new Date(a.at) - new Date(b.at));
@@ -1920,11 +2033,12 @@ LT.store = {
   updateLaser(id, patch) {
     const laser = this.laserById(id);
     if (!laser) return null;
-    const fields = ['serial', 'model', 'status', 'location', 'owner', 'hours', 'shipDate', 'returnDate', 'madeAt', 'memo'];
+    const fields = ['serial', 'model', 'status', 'detailStatus', 'location', 'owner', 'hours',
+      'shipDate', 'returnDate', 'shipDate2', 'returnDate2', 'madeAt', 'memo'];
     const typeMap = {
-      status: '상태 변경', owner: '담당자 변경', location: '위치 변경', hours: '사용시간 변경',
+      status: '상태 변경', detailStatus: '상태 변경', owner: '담당자 변경', location: '위치 변경', hours: '사용시간 변경',
       serial: '시리얼 변경', madeAt: '제작', model: '정보 수정', memo: '메모',
-      shipDate: '출하', returnDate: '회수'
+      shipDate: '출하', returnDate: '회수', shipDate2: '출하', returnDate2: '회수'
     };
     const changes = [];
     fields.forEach((f) => {
@@ -1932,7 +2046,7 @@ LT.store = {
       let next = patch[f];
       let prev = laser[f];
       if (f === 'hours') { next = Math.max(0, Number(next) || 0); prev = Number(prev) || 0; }
-      else if (f === 'shipDate' || f === 'returnDate' || f === 'madeAt') { next = LT.normDate(next); prev = prev || ''; }
+      else if (f === 'shipDate' || f === 'returnDate' || f === 'shipDate2' || f === 'returnDate2' || f === 'madeAt') { next = LT.normDate(next); prev = prev || ''; }
       else { next = String(next == null ? '' : next).trim(); prev = String(prev == null ? '' : prev); }
       if (next === prev) return;
       changes.push({ field: f, from: prev, to: next });
@@ -1952,16 +2066,15 @@ LT.store = {
       if (c.field === 'status') note = LT.STATUS_META[c.to] ? LT.STATUS_META[c.to].hint : '';
       if (c.field === 'hours') {
         const info = LT.usageInfo(laser);
-        if (info.mode === 'fixed') note = '회수 확정 · 출하~회수 ' + info.days + '일 × 24h 최종 고정';
-        else if (info.mode === 'auto') note = '출하~오늘 자동 계산 · ' + info.days + '일 × 24h';
+        note = LT.usageBreakdown(info) + (info.mode === 'auto' ? ' · 오늘 기준 자동 계산' : '');
       }
-      if (c.field === 'returnDate' && c.to) note = '회수 확정 · 출하~회수 기간으로 사용시간 고정';
+      if ((c.field === 'returnDate' || c.field === 'returnDate2') && c.to) note = '회수 확정 · 출하~회수 기간으로 사용시간 고정';
       this.pushHistory(laser, { type: type, field: labelOf(c.field), from: c.from, to: c.to, note: note });
     });
 
     /* 출하·회수 날짜가 들어오면 저장 사용시간도 같은 값으로 맞춥니다.
        (회수 날짜가 없으면 오늘 기준 자동 계산값을 저장해 두고, 화면에서는 항상 다시 계산) */
-    const touchedDates = ('shipDate' in patch) || ('returnDate' in patch);
+    const touchedDates = ('shipDate' in patch) || ('returnDate' in patch) || ('shipDate2' in patch) || ('returnDate2' in patch);
     const touchedHours = ('hours' in patch);
     if (touchedDates || touchedHours) {
       const info = LT.usageInfo(laser);
@@ -1972,11 +2085,9 @@ LT.store = {
           if (!changes.some((c) => c.field === 'hours')) {
             this.pushHistory(laser, {
               type: '사용시간 변경', field: '사용시간', from: prevHours, to: info.hours,
-              note: info.mode === 'fixed'
-                ? '회수 확정 · 출하~회수 ' + info.days + '일 × 24h = ' + LT.fmtHours(info.hours) + 'h 최종 고정'
-                : (info.mode === 'invalid'
-                  ? '날짜 확인 필요 · 사용시간 0h'
-                  : '출하~오늘 자동 계산 · ' + info.days + '일 × 24h = ' + LT.fmtHours(info.hours) + 'h')
+              note: info.mode === 'invalid'
+                ? '날짜 확인 필요 · 사용시간 0h'
+                : LT.usageBreakdown(info) + (info.mode === 'fixed' ? ' · 최종 고정' : ' · 오늘 기준 자동 계산')
             });
           }
         }
@@ -2088,8 +2199,9 @@ LT.store = {
 
 function labelOf(field) {
   return ({
-    serial: 'Serial', model: '모델', status: '상태', location: '위치', owner: '담당자',
-    hours: '사용시간', shipDate: '출하 날짜', returnDate: '회수 날짜', madeAt: '제작일', memo: '메모'
+    serial: 'Serial', model: '모델', status: '상태', detailStatus: '상세 상태', location: '현재위치',
+    owner: '담당자', hours: '사용시간', shipDate: '1차 출하일', returnDate: '1차 회수일',
+    shipDate2: '2차 출하일', returnDate2: '2차 회수일', madeAt: '제작일', memo: '메모'
   })[field] || field;
 }
 LT.labelOf = labelOf;
@@ -2104,10 +2216,15 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
 (function () {
   const LT = window.LT;
 
-  const BASE_HEADER = ['NO.', 'Serial', '모델', '상태', '위치', '담당자', '사용시간(h)', '출하 날짜', '회수 날짜', '최초 제작일', '최초 등록일', '메모', '사용시간 산출'];
+  const BASE_HEADER = [
+    'NO.', 'Serial', '모델', '상태', '상태 분류', '현재위치', '담당자', '사용시간(h)',
+    '1차 출하일', '1차 회수일', '2차 출하일', '2차 회수일',
+    '최초 제작일', '최초 등록일', '메모', '사용시간 산출'
+  ];
   const BASE_COLS = [
-    { wch: 6 }, { wch: 17 }, { wch: 20 }, { wch: 9 }, { wch: 24 }, { wch: 11 },
-    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 13 }, { wch: 13 }, { wch: 34 }, { wch: 20 }
+    { wch: 6 }, { wch: 17 }, { wch: 12 }, { wch: 16 }, { wch: 9 }, { wch: 18 }, { wch: 11 },
+    { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
+    { wch: 13 }, { wch: 13 }, { wch: 30 }, { wch: 34 }
   ];
   const HIST_HEADER = ['NO.', 'Serial', '일시', '구분', '항목', '변경 전', '변경 후', '메모', '기록자'];
   const HIST_COLS = [
@@ -2121,6 +2238,16 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
     return 'LASER_TRACKER_' + LT.todayISO() + '.xlsx';
   }
 
+  function usageNote(u) {
+    if (u.mode === 'manual') return '직접 입력';
+    const parts = [];
+    if (u.p1 && u.p1.has) parts.push('1차 ' + (u.p1.days || 0) + '일');
+    if (u.p2 && u.p2.has) parts.push('2차 ' + (u.p2.days || 0) + '일');
+    const basis = u.mode === 'fixed' ? '최종 고정'
+      : (u.mode === 'invalid' ? '날짜 확인 필요' : '오늘 기준 자동 계산');
+    return parts.join(' + ') + ' · ' + basis;
+  }
+
   function baseRows(lasers) {
     const rows = [BASE_HEADER.slice()];
     lasers.slice().sort((a, b) => a.no - b.no).forEach((l) => {
@@ -2129,18 +2256,19 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         l.no,
         l.serial || '',
         l.model || '',
+        LT.detailLabel(l),
         l.status || '',
         l.location || '',
         l.owner || '',
         u.hours,
         l.shipDate || '',
         l.returnDate || '',
+        l.shipDate2 || '',
+        l.returnDate2 || '',
         l.madeAt || '',
         LT.fmtDate(l.createdAt),
         l.memo || '',
-        u.mode === 'fixed' ? u.short + ' (' + u.days + '일)'
-          : (u.mode === 'auto' ? u.short + ' (' + u.days + '일)'
-            : (u.mode === 'invalid' ? '날짜 확인 필요' : '직접 입력'))
+        usageNote(u)
       ]);
     });
     return rows;
@@ -2274,6 +2402,27 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
     return s + ' 중';
   }
 
+  /* 상세 표기(보관[사내활용]·UV80W Test 등)를 그대로 보여주되 색은 6분류 기준 */
+  function pillFor(laser) {
+    const m = statusMeta(laser.status || '');
+    return '<span class="pill" style="background:' + m.soft + ';color:' + m.color + '">' +
+      '<span class="dot" style="background:' + m.color + '"></span>' + esc(LT.detailLabel(laser)) + '</span>';
+  }
+
+  /* 출하·회수 기간 — 2차가 있으면 1차/2차를 두 줄로 쌓아 한눈에 보이게 */
+  function periodCell(l) {
+    const has1 = !!(l.shipDate || l.returnDate);
+    const has2 = !!(l.shipDate2 || l.returnDate2);
+    if (!has1 && !has2) return '<span class="dim">—</span>';
+    const range = (s, r) => (s || '—') + ' <span class="per-tilde">~</span> ' + (r || '진행');
+    const line = (tag, s, r) => '<span class="per-line">' +
+      (has2 ? '<em>' + tag + '</em>' : '') + range(s, r) + '</span>';
+    let html = '';
+    if (has1) html += line('1차', l.shipDate, l.returnDate);
+    if (has2) html += line('2차', l.shipDate2, l.returnDate2);
+    return html;
+  }
+
   /* 사용시간 산출 방식 태그 (자동 / 확정) — 표·상세·순위에 공통 사용 */
   function hoursTag(info) {
     if (!info || info.mode === 'manual') return '';
@@ -2294,6 +2443,9 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
     if (state.page < 1) state.page = 1;
   }
 
+  const lastShip = (l) => [l.shipDate, l.shipDate2].filter(Boolean).sort().pop() || '';
+  const lastReturn = (l) => [l.returnDate, l.returnDate2].filter(Boolean).sort().pop() || '';
+
   function sortLasers(arr) {
     const out = arr.slice();
     const hv = (l) => LT.usageHours(l);
@@ -2301,8 +2453,8 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       case 'oldest': out.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt)); break;
       case 'hoursDesc': out.sort((a, b) => hv(b) - hv(a)); break;
       case 'hoursAsc': out.sort((a, b) => hv(a) - hv(b)); break;
-      case 'shipDesc': out.sort((a, b) => (b.shipDate || '').localeCompare(a.shipDate || '')); break;
-      case 'returnDesc': out.sort((a, b) => (b.returnDate || '').localeCompare(a.returnDate || '')); break;
+      case 'shipDesc': out.sort((a, b) => lastShip(b).localeCompare(lastShip(a))); break;
+      case 'returnDesc': out.sort((a, b) => lastReturn(b).localeCompare(lastReturn(a))); break;
       case 'noAsc': out.sort((a, b) => a.no - b.no); break;
       case 'noDesc': out.sort((a, b) => b.no - a.no); break;
       default: out.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -2318,7 +2470,9 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       String(laser.no), 'no.' + laser.no, String(laser.no).padStart(3, '0'),
       laser.serial, laser.model, laser.status, laser.location, laser.owner,
       String(laser.hours), LT.fmtHours(laser.hours), LT.usageInfo(laser).caption, laser.memo,
-      laser.shipDate, laser.returnDate, laser.madeAt, LT.fmtDate(laser.createdAt)
+      laser.detailStatus, LT.detailLabel(laser),
+      laser.shipDate, laser.returnDate, laser.shipDate2, laser.returnDate2,
+      laser.madeAt, LT.fmtDate(laser.createdAt)
     ];
     const hay = fields.join(' ').toLowerCase();
     if (hay.indexOf(qq) >= 0) return true;
@@ -2564,7 +2718,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       return '<li class="rank-item" data-open="' + l.id + '">' +
         '<span class="rank-no">' + (i + 1) + '</span>' +
         '<div class="rank-main"><div class="rank-serial">' + esc(l.serial) + '</div>' +
-          '<div class="rank-sub">' + esc(l.location || '위치 미지정') + ' · ' + esc(l.status) + '</div></div>' +
+          '<div class="rank-sub">' + esc(l.location || '위치 미지정') + ' · ' + esc(LT.detailLabel(l)) + '</div></div>' +
         '<span class="rank-hours">' + LT.fmtHours(u.hours) + 'h' + hoursTag(u) + '</span>' +
       '</li>';
     }).join('') : '<li class="empty-inline">데이터가 없습니다.</li>';
@@ -2604,7 +2758,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
 
     const tbody = q('laserTbody');
     if (!rows.length) {
-      tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state">' +
+      tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state">' +
         '<div class="empty-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none"><circle cx="11" cy="11" r="6.4" stroke="currentColor" stroke-width="1.6"/><path d="m15.6 15.6 4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>' +
         '<p class="empty-title">조건에 맞는 레이저가 없습니다</p>' +
         '<p class="empty-sub">검색어나 상태 필터를 초기화해 보세요.</p></div></td></tr>';
@@ -2615,12 +2769,11 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
           '<td class="col-check"><input type="checkbox" data-check="' + l.id + '" ' + (sel ? 'checked' : '') + ' aria-label="' + esc(l.serial) + ' 선택"></td>' +
           '<td class="cell-no" data-open="' + l.id + '">' + String(l.no).padStart(3, '0') + '</td>' +
           '<td class="cell-serial" data-open="' + l.id + '">' + esc(l.serial) + (l.model ? '<small>' + esc(l.model) + '</small>' : '') + '</td>' +
-          '<td class="cell-status" data-open="' + l.id + '">' + pill(l.status) + '</td>' +
+          '<td class="cell-status" data-open="' + l.id + '">' + pillFor(l) + '</td>' +
           '<td class="cell-loc" data-open="' + l.id + '" title="' + esc(l.location) + '">' + (l.location ? esc(l.location) : '<span class="dim">—</span>') + '</td>' +
           '<td class="cell-owner" data-open="' + l.id + '">' + (l.owner ? esc(l.owner) : '<span class="dim">—</span>') + '</td>' +
           '<td class="cell-hours">' + LT.fmtHours(LT.usageHours(l)) + '<span>h</span>' + hoursTag(LT.usageInfo(l)) + '</td>' +
-          '<td class="cell-date ship' + (l.shipDate ? '' : ' empty') + '">' + (l.shipDate || '—') + '</td>' +
-          '<td class="cell-date ret' + (l.returnDate ? '' : ' empty') + '">' + (l.returnDate || '—') + '</td>' +
+          '<td class="cell-period" data-open="' + l.id + '" title="' + esc(LT.usageInfo(l).caption) + '">' + periodCell(l) + '</td>' +
           '<td class="col-act"><div class="row-actions">' +
             '<button class="icon-btn" type="button" data-act="edit" data-id="' + l.id + '" title="수정" aria-label="수정">' + svgPencil() + '</button>' +
             '<button class="icon-btn danger" type="button" data-act="delete" data-id="' + l.id + '" title="삭제" aria-label="삭제">' + svgTrashSm() + '</button>' +
@@ -2829,6 +2982,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
     const upd = new Date(db.updatedAt || Date.now());
     q('storageInfo').innerHTML =
       '<div><dt>등록된 레이저</dt><dd>' + LT.store.lasers.length + '대</dd></div>' +
+      '<div><dt>데이터 기준</dt><dd>' + esc(LT.SEED_SOURCE) + '</dd></div>' +
       '<div><dt>이력 기록</dt><dd>' + histCount.toLocaleString('ko-KR') + '건</dd></div>' +
       '<div><dt>휴지통</dt><dd>' + db.trash.length + '건</dd></div>' +
       '<div><dt>데이터 크기</dt><dd>' + (bytes / 1024).toFixed(1) + ' KB</dd></div>' +
@@ -2916,7 +3070,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         '<div class="d-head">' +
           '<div class="d-head-top"><span class="d-kicker">NO.' + String(laser.no).padStart(3, '0') + ' · ' + esc(laser.model || '모델 미지정') + '</span>' +
             '<button class="d-close" type="button" data-close-drawer aria-label="닫기">✕</button></div>' +
-          '<div class="d-title-row"><span class="d-serial">' + esc(laser.serial) + '</span>' + pill(laser.status) + '</div>' +
+          '<div class="d-title-row"><span class="d-serial">' + esc(laser.serial) + '</span>' + pillFor(laser) + '</div>' +
           '<p class="d-sub">등록 ' + registered + ' · 최근 수정 ' + updated + '</p>' +
           '<div class="d-actions">' +
             '<button class="btn btn-sm" type="button" data-edit-laser="' + laser.id + '">정보 수정</button>' +
@@ -2930,24 +3084,41 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
             '<span class="panel-note">' + esc(u.short) + '</span></div>' +
           '<div class="d-grid">' +
             field('담당자', laser.owner) +
-            field('위치', laser.location) +
+            field('현재위치', laser.location) +
+            field('상태', esc(LT.detailLabel(laser)) +
+              (laser.detailStatus && laser.detailStatus !== laser.status
+                ? ' <span class="d-base">분류 ' + esc(laser.status) + '</span>' : ''), { raw: true }) +
+            field('모델', laser.model) +
             field('사용시간', LT.fmtHours(u.hours) + ' h' + hoursTag(u), { big: true, raw: true }) +
             field('최초 제작일', laser.madeAt, { mono: true }) +
-            field('출하 날짜', laser.shipDate, { mono: true }) +
-            field('회수 날짜', laser.returnDate, { mono: true }) +
             field('최초 등록일', LT.fmtDate(laser.createdAt), { mono: true }) +
-            field('모델', laser.model) +
             field('메모', laser.memo, { wide: true }) +
           '</div>' +
+        '</section>' +
+
+        '<section class="d-section">' +
+          '<div class="d-section-head"><h3 class="d-section-title">출하 · 회수</h3>' +
+            '<span class="panel-note">1차 + 2차 합산</span></div>' +
+          '<div class="d-grid d-grid-4">' +
+            field('1차 출하', laser.shipDate, { mono: true }) +
+            field('1차 회수', laser.returnDate, { mono: true }) +
+            field('2차 출하', laser.shipDate2, { mono: true }) +
+            field('2차 회수', laser.returnDate2, { mono: true }) +
+          '</div>' +
           '<p class="d-hours-note' + (u.mode === 'invalid' ? ' warn' : '') + '">' + esc(u.caption) + '</p>' +
+          '<p class="d-breakdown">' + esc(LT.usageBreakdown(u)) + '</p>' +
           '<div class="d-date-edit">' +
-            '<label class="d-date-field"><span>출하 날짜</span>' +
+            '<label class="d-date-field"><span>1차 출하</span>' +
               '<input class="input" id="dShip" type="date" value="' + esc(laser.shipDate) + '"></label>' +
-            '<label class="d-date-field"><span>회수 날짜</span>' +
+            '<label class="d-date-field"><span>1차 회수</span>' +
               '<input class="input" id="dReturn" type="date" value="' + esc(laser.returnDate) + '"></label>' +
+            '<label class="d-date-field"><span>2차 출하</span>' +
+              '<input class="input" id="dShip2" type="date" value="' + esc(laser.shipDate2) + '"></label>' +
+            '<label class="d-date-field"><span>2차 회수</span>' +
+              '<input class="input" id="dReturn2" type="date" value="' + esc(laser.returnDate2) + '"></label>' +
             '<button class="btn btn-sm" type="button" id="dSaveDates">날짜 저장</button>' +
           '</div>' +
-          '<p class="d-hours-note d-date-hint" id="dDatePreview">회수 날짜를 넣으면 그 기간으로 최종 사용시간이 고정됩니다.</p>' +
+          '<p class="d-hours-note d-date-hint" id="dDatePreview">회수 날짜를 넣으면 그 기간으로 사용시간이 확정됩니다. 2차까지 넣으면 1차 + 2차로 합산합니다.</p>' +
         '</section>' +
 
         '<section class="d-section">' +
@@ -2988,49 +3159,60 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       });
     }
 
-    /* 상세 패널에서 출하·회수 날짜 직접 입력 → 실시간 미리보기 + 저장 */
+    /* 상세 패널에서 1·2차 출하/회수 날짜 직접 입력 → 실시간 미리보기 + 저장 */
     const dShip = q('dShip');
     const dReturn = q('dReturn');
+    const dShip2 = q('dShip2');
+    const dReturn2 = q('dReturn2');
     const dPreview = q('dDatePreview') || null;
     const previewDates = () => {
-      const ship = dShip.value;
-      const ret = dReturn.value;
       if (!dPreview) return;
-      if (!ship) {
+      const draft = {
+        shipDate: dShip ? dShip.value : '',
+        returnDate: dReturn ? dReturn.value : '',
+        shipDate2: dShip2 ? dShip2.value : '',
+        returnDate2: dReturn2 ? dReturn2.value : ''
+      };
+      if (!draft.shipDate && !draft.shipDate2) {
         dPreview.className = 'd-hours-note';
         dPreview.textContent = '출하 날짜를 입력하면 오늘까지의 사용시간이 자동 계산됩니다.';
         return;
       }
-      const info = LT.usageInfo({ shipDate: ship, returnDate: ret });
+      const info = LT.usageInfo(draft);
       dPreview.className = 'd-hours-note' + (info.mode === 'invalid' ? ' warn' : '');
-      dPreview.textContent = info.caption;
+      dPreview.textContent = LT.usageBreakdown(info) + ' · ' + info.caption;
     };
-    if (dShip && dReturn) {
-      dShip.addEventListener('input', previewDates);
-      dShip.addEventListener('change', previewDates);
-      dReturn.addEventListener('input', previewDates);
-      dReturn.addEventListener('change', previewDates);
-    }
+    [dShip, dReturn, dShip2, dReturn2].forEach((el) => {
+      if (!el) return;
+      el.addEventListener('input', previewDates);
+      el.addEventListener('change', previewDates);
+    });
     const dSave = q('dSaveDates');
-    if (dSave && dShip && dReturn) {
+    if (dSave) {
       dSave.addEventListener('click', () => {
-        const ship = dShip.value;
-        const ret = dReturn.value;
-        if (ship && ret && ret < ship) {
-          LT.toast('회수 날짜가 출하 날짜보다 빠를 수 없습니다.', { type: 'danger' });
+        const patch = {
+          shipDate: dShip ? dShip.value : laser.shipDate,
+          returnDate: dReturn ? dReturn.value : laser.returnDate,
+          shipDate2: dShip2 ? dShip2.value : laser.shipDate2,
+          returnDate2: dReturn2 ? dReturn2.value : laser.returnDate2
+        };
+        if (patch.shipDate && patch.returnDate && patch.returnDate < patch.shipDate) {
+          LT.toast('1차 회수 날짜가 1차 출하 날짜보다 빠를 수 없습니다.', { type: 'danger' });
           return;
         }
-        const res = LT.store.updateLaser(laser.id, { shipDate: ship, returnDate: ret });
+        if (patch.shipDate2 && patch.returnDate2 && patch.returnDate2 < patch.shipDate2) {
+          LT.toast('2차 회수 날짜가 2차 출하 날짜보다 빠를 수 없습니다.', { type: 'danger' });
+          return;
+        }
+        const res = LT.store.updateLaser(laser.id, patch);
         if (!res || !res.changes.length) { LT.toast('변경된 날짜가 없습니다.'); return; }
         flashSave();
         renderAll();
         const info = LT.usageInfo(LT.store.laserById(laser.id));
-        if (info.mode === 'fixed') {
-          LT.toast('회수 확정 · 최종 사용시간을 ' + LT.fmtHours(info.hours) + 'h로 고정했습니다.');
-        } else if (info.mode === 'auto') {
-          LT.toast('출하~오늘 기준 ' + LT.fmtHours(info.hours) + 'h로 자동 계산합니다.');
-        } else {
+        if (info.mode === 'manual') {
           LT.toast('날짜 정보를 저장했습니다. 사용시간은 직접 입력값을 사용합니다.');
+        } else {
+          LT.toast(LT.usageBreakdown(info) + (info.mode === 'fixed' ? ' · 최종 고정했습니다.' : ' · 오늘 기준 자동 계산합니다.'));
         }
       });
     }
@@ -3057,6 +3239,9 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
           '<select class="input" id="fStatus" name="status">' +
             LT.STATUSES.map((s) => '<option value="' + s + '"' + ((laser ? laser.status : '보관') === s ? ' selected' : '') + '>' + s + '</option>').join('') +
           '</select></div>' +
+        '<div class="form-field"><label class="form-label" for="fDetailStatus">상세 상태</label>' +
+          '<input class="input" id="fDetailStatus" name="detailStatus" value="' + v('detailStatus') + '" placeholder="예: 보관[사내활용], UV80W Test" autocomplete="off" maxlength="40">' +
+          '<p class="form-hint">관리대장 표기를 그대로 적으면 목록·상세·엑셀에 그대로 표시됩니다. 비우면 위 상태가 표시됩니다.</p></div>' +
         '<div class="form-field"><label class="form-label" for="fOwner">담당자</label>' +
           '<input class="input" id="fOwner" name="owner" value="' + v('owner') + '" placeholder="이름" autocomplete="off" maxlength="30"></div>' +
         '<div class="form-field"><label class="form-label" for="fLocation">위치</label>' +
@@ -3064,11 +3249,16 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         '<div class="form-field"><label class="form-label" for="fHours">사용시간 (h)</label>' +
           '<input class="input" id="fHours" name="hours" type="number" min="0" step="0.1" value="' + (laser ? LT.usageHours(laser) : 0) + '">' +
           '<p class="form-hint" id="fHoursNote">출하 날짜를 입력하면 오늘까지의 사용시간이 자동 계산됩니다.</p></div>' +
-        '<div class="form-section-label">날짜 정보</div>' +
-        '<div class="form-field"><label class="form-label" for="fShip">출하 날짜</label>' +
+        '<div class="form-section-label">출하 · 회수 (1차 / 2차)</div>' +
+        '<div class="form-field"><label class="form-label" for="fShip">1차 출하</label>' +
           '<input class="input" id="fShip" name="shipDate" type="date" value="' + v('shipDate') + '"></div>' +
-        '<div class="form-field"><label class="form-label" for="fReturn">회수 날짜</label>' +
+        '<div class="form-field"><label class="form-label" for="fReturn">1차 회수</label>' +
           '<input class="input" id="fReturn" name="returnDate" type="date" value="' + v('returnDate') + '"></div>' +
+        '<div class="form-field"><label class="form-label" for="fShip2">2차 출하</label>' +
+          '<input class="input" id="fShip2" name="shipDate2" type="date" value="' + v('shipDate2') + '"></div>' +
+        '<div class="form-field"><label class="form-label" for="fReturn2">2차 회수</label>' +
+          '<input class="input" id="fReturn2" name="returnDate2" type="date" value="' + v('returnDate2') + '"></div>' +
+        '<div class="form-field wide"><p class="form-hint" id="fBreakdown">1차·2차 출하/회수 날짜를 넣으면 사용시간이 자동으로 합산됩니다.</p></div>' +
         '<div class="form-field"><label class="form-label" for="fMade">최초 제작일</label>' +
           '<input class="input" id="fMade" name="madeAt" type="date" value="' + v('madeAt') + '"></div>' +
         '<div class="form-field"><span class="form-label">&nbsp;</span><span class="form-hint">제작일을 입력하면 이력에 ‘제작’ 기록이 남습니다.</span></div>' +
@@ -3090,44 +3280,52 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
     const statusSel = card.querySelector('#fStatus');
     const shipInput = card.querySelector('#fShip');
     const retInput = card.querySelector('#fReturn');
+    const ship2Input = card.querySelector('#fShip2');
+    const ret2Input = card.querySelector('#fReturn2');
     const hoursInput = card.querySelector('#fHours');
     const hoursNote = card.querySelector('#fHoursNote');
+    const breakdownNote = card.querySelector('#fBreakdown');
 
-    /* 출하·회수 날짜에 맞춰 사용시간 필드를 실시간 계산·표시 */
+    /* 1·2차 출하/회수 날짜에 맞춰 사용시간 필드를 실시간 계산·표시 */
     function syncUsageFields() {
-      const ship = shipInput.value;
-      const ret = retInput.value;
-      if (!ship) {
+      const draft = {
+        shipDate: shipInput.value, returnDate: retInput.value,
+        shipDate2: ship2Input.value, returnDate2: ret2Input.value
+      };
+      if (!draft.shipDate && !draft.shipDate2) {
         hoursInput.readOnly = false;
         hoursInput.classList.remove('is-locked');
         hoursNote.className = 'form-hint';
         hoursNote.textContent = '출하 날짜를 입력하면 오늘까지의 사용시간이 자동 계산됩니다. 지금은 직접 입력한 값을 사용합니다.';
+        if (breakdownNote) {
+          breakdownNote.className = 'form-hint';
+          breakdownNote.textContent = '출하·회수 날짜 없이 직접 입력한 사용시간을 그대로 씁니다.';
+        }
         return;
       }
-      const info = LT.usageInfo({ shipDate: ship, returnDate: ret });
+      const info = LT.usageInfo(draft);
       hoursInput.value = String(info.hours);
       hoursInput.readOnly = true;
       hoursInput.classList.add('is-locked');
+      if (breakdownNote) {
+        breakdownNote.className = 'form-hint' + (info.mode === 'auto' ? ' auto' : (info.mode === 'fixed' ? ' fixed' : ''));
+        breakdownNote.textContent = LT.usageBreakdown(info) + ' · ' + info.caption;
+      }
       if (info.mode === 'invalid') {
         hoursNote.className = 'form-hint warn';
         hoursNote.textContent = '회수 날짜가 출하 날짜보다 빠릅니다. 날짜를 확인해 주세요. (사용시간 0h) ';
       } else if (info.mode === 'fixed') {
         hoursNote.className = 'form-hint fixed';
-        hoursNote.textContent = '출하일 ~ 회수일 기간으로 최종 고정 (' + info.days + '일 × 24h = ' + LT.fmtHours(info.hours) + 'h)';
-      } else if (info.mode === 'auto') {
-        hoursNote.className = 'form-hint auto';
-        hoursNote.textContent = '출하일 ~ 오늘 기준 자동 계산 (' + info.days + '일 × 24h = ' + LT.fmtHours(info.hours) + 'h)';
+        hoursNote.textContent = '출하일 ~ 회수일 기간으로 최종 고정 (1차 ' + LT.fmtHours(info.period1Hours) + 'h + 2차 ' + LT.fmtHours(info.period2Hours) + 'h)';
       } else {
-        hoursInput.readOnly = false;
-        hoursInput.classList.remove('is-locked');
-        hoursNote.className = 'form-hint warn';
-        hoursNote.textContent = '날짜를 확인해 주세요. 날짜를 읽을 수 없어 사용시간을 직접 입력합니다.';
+        hoursNote.className = 'form-hint auto';
+        hoursNote.textContent = '출하일 ~ 오늘 기준 자동 계산 (1차 ' + LT.fmtHours(info.period1Hours) + 'h + 2차 ' + LT.fmtHours(info.period2Hours) + 'h)';
       }
     }
-    shipInput.addEventListener('input', syncUsageFields);
-    shipInput.addEventListener('change', syncUsageFields);
-    retInput.addEventListener('input', syncUsageFields);
-    retInput.addEventListener('change', syncUsageFields);
+    [shipInput, retInput, ship2Input, ret2Input].forEach((el) => {
+      el.addEventListener('input', syncUsageFields);
+      el.addEventListener('change', syncUsageFields);
+    });
     syncUsageFields();
     serialInput.addEventListener('input', () => {
       serialInput.classList.remove('invalid');
@@ -3151,11 +3349,14 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         serial: serialInput.value.trim(),
         model: card.querySelector('#fModel').value,
         status: statusSel.value,
+        detailStatus: card.querySelector('#fDetailStatus').value,
         owner: card.querySelector('#fOwner').value,
         location: card.querySelector('#fLocation').value,
         hours: card.querySelector('#fHours').value,
         shipDate: shipInput.value,
-        returnDate: card.querySelector('#fReturn').value,
+        returnDate: retInput.value,
+        shipDate2: ship2Input.value,
+        returnDate2: ret2Input.value,
         madeAt: card.querySelector('#fMade').value,
         memo: card.querySelector('#fMemo').value
       };
@@ -3175,7 +3376,11 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         return;
       }
       if (data.returnDate && data.shipDate && data.returnDate < data.shipDate) {
-        LT.toast('회수 날짜가 출하 날짜보다 빠를 수 없습니다.', { type: 'danger' });
+        LT.toast('1차 회수 날짜가 1차 출하 날짜보다 빠를 수 없습니다.', { type: 'danger' });
+        return;
+      }
+      if (data.returnDate2 && data.shipDate2 && data.returnDate2 < data.shipDate2) {
+        LT.toast('2차 회수 날짜가 2차 출하 날짜보다 빠를 수 없습니다.', { type: 'danger' });
         return;
       }
       const hrs = Number(data.hours);
@@ -3314,11 +3519,17 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         const next = btn.dataset.setStatus;
         const laser = LT.store.laserById(id);
         if (!laser || laser.status === next) return;
-        LT.store.updateLaser(id, { status: next });
+        const patch = { status: next };
+        let cleared = '';
+        if (laser.detailStatus && LT.statusOf(laser.detailStatus) !== next) {
+          cleared = ' (상세 표기 \'' + laser.detailStatus + '\'는 분류가 달라 지웠습니다)';
+          patch.detailStatus = '';
+        }
+        LT.store.updateLaser(id, patch);
         flashSave();
         renderDrawer();
         renderAll();
-        LT.toast('상태를 ' + next + LT.eul(next) + ' 변경하고 이력에 기록했습니다.');
+        LT.toast('상태를 ' + next + LT.eul(next) + ' 변경하고 이력에 기록했습니다.' + cleared);
         return;
       }
       if (closest('[data-add-hours]')) {
