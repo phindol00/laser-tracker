@@ -282,7 +282,7 @@ select:focus { border-color: rgba(74, 111, 165, 0.55); box-shadow: 0 0 0 3.5px v
 /* ==========================================================================
    Dashboard
    ========================================================================== */
-.stat-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
 .stat-card {
   position: relative;
   text-align: left;
@@ -326,8 +326,8 @@ select:focus { border-color: rgba(74, 111, 165, 0.55); box-shadow: 0 0 0 3.5px v
 .empty-inline { padding: 22px 0; text-align: center; font-size: 12.5px; color: var(--ink-3); }
 
 .dist-list { display: flex; flex-direction: column; gap: 10px; }
-.dist-row { display: grid; grid-template-columns: 46px 1fr 42px; align-items: center; gap: 10px; font-size: 12px; }
-.dist-name { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.dist-row { display: grid; grid-template-columns: 66px 1fr 42px; align-items: center; gap: 10px; font-size: 12px; }
+.dist-name { display: flex; align-items: center; gap: 6px; color: var(--ink-2); white-space: nowrap; }
 .dist-track { display: block; height: 7px; border-radius: 6px; background: rgba(20, 24, 33, 0.055); overflow: hidden; }
 .dist-bar { display: block; height: 100%; border-radius: 6px; transition: width 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
 .dist-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 11.5px; }
@@ -377,6 +377,8 @@ select:focus { border-color: rgba(74, 111, 165, 0.55); box-shadow: 0 0 0 3.5px v
 .seg .seg-count { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .seg.active .seg-count { color: var(--ink-2); }
 
+#statusSeg { flex-wrap: wrap; overflow-x: visible; row-gap: 3px; }
+#statusSeg .seg { flex: 0 1 auto; }
 .toolbar-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .search-field {
   position: relative;
@@ -819,7 +821,7 @@ select.input {
    Responsive
    ========================================================================== */
 @media (max-width: 1280px) {
-  .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stat-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .brand-sub { display: none; }
   .topbar-inner { gap: 16px; padding: 0 20px; }
   .tab { padding: 8px 12px; font-size: 12.5px; }
@@ -1091,8 +1093,13 @@ select.input {
 }
 
 /* ---------------- 본사 룸 (디스플레이 케이스) ---------------- */
-.hq-rooms { display: grid; gap: 8px; }
-.hq-rooms.is-single { max-width: 440px; }
+.hq-rooms { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hq-rooms.is-single, .hq-rooms[data-count="1"] { max-width: 440px; grid-template-columns: minmax(0, 1fr); }
+.hq-rooms[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hq-rooms[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.hq-rooms[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.hq-rooms[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.map-canvas.is-hq-wide .map-block--hq { grid-column: 1 / -1; }
 .room {
   --tone: #5B8A72;
   --tone-soft: rgba(91, 138, 114, .16);
@@ -1107,6 +1114,8 @@ select.input {
 .room[data-tone="test"]  { --tone: #7A6BB0; --tone-soft: rgba(122, 107, 176, .11); }
 .room[data-tone="check"] { --tone: #B58544; --tone-soft: rgba(181, 133, 68, .11); }
 .room[data-tone="rent"]  { --tone: #3E8B8B; --tone-soft: rgba(62, 139, 139, .11); }
+.room[data-tone="eval"]  { --tone: #4F6BED; --tone-soft: rgba(79, 107, 237, .10); }
+.room[data-tone="process"] { --tone: #B2603F; --tone-soft: rgba(178, 96, 63, .11); }
 .room.is-drop { box-shadow: 0 0 0 2.5px var(--tone), 0 18px 34px -26px rgba(16, 24, 40, .7); }
 .room-top { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; z-index: 3; padding: 3px 0 0; }
 .room-badge {
@@ -1338,6 +1347,17 @@ select.input {
   .map-log-row { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 7px; }
   .map-log-tag { display: none; }
   .map-log-move { font-size: 11.5px; }
+}
+
+/* ---------- 본사 룸 5개(보관·테스트·점검·평가·공정개발) 모바일 2열 정돈 ---------- */
+@media (max-width: 640px) {
+  .hq-rooms[data-count="4"], .hq-rooms[data-count="5"], .hq-rooms[data-count="6"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hq-rooms[data-count="5"] > .room:last-child { grid-column: 1 / -1; }
+}
+
+/* ---------- 상태 필터 9종: 좁은 화면에서 3개씩 정돈 ---------- */
+@media (max-width: 480px) {
+  #statusSeg .seg { flex: 1 1 calc(33.333% - 3px); justify-content: center; }
 }
 </style>
 </head>
@@ -1816,8 +1836,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.0.0';
-LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '폐기'];
+LT.APP_VERSION = '3.0.1';
+LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
 
 LT.STATUS_META = {
   '출하':   { color: '#4A7FB5', soft: 'rgba(74,127,181,.10)',  hint: '외부 출하' },
@@ -1825,6 +1845,8 @@ LT.STATUS_META = {
   '테스트': { color: '#7A6BB0', soft: 'rgba(122,107,176,.11)', hint: '성능 테스트' },
   '보관':   { color: '#5B8A72', soft: 'rgba(91,138,114,.11)',  hint: '사내 보관' },
   '대여':   { color: '#3E8B8B', soft: 'rgba(62,139,139,.11)',  hint: '대여 중' },
+  '평가':   { color: '#4F6BED', soft: 'rgba(79,107,237,.11)',  hint: '성능·가공 평가' },
+  '공정개발': { color: '#B2603F', soft: 'rgba(178,96,63,.11)', hint: '공정 개발' },
   '폐기':   { color: '#9A6B6B', soft: 'rgba(154,107,107,.11)', hint: '폐기 처리' }
 };
 
@@ -1838,6 +1860,8 @@ LT.TYPE_META = {
   '대여':        '#3E8B8B',
   '반납':        '#5B8A72',
   '보관':        '#5B8A72',
+  '평가':        '#4F6BED',
+  '공정개발':    '#B2603F',
   '폐기':        '#9A6B6B',
   '상태 변경':   '#4A6FA5',
   '담당자 변경': '#7A828E',
@@ -1852,10 +1876,12 @@ LT.typeColor = (t) => LT.TYPE_META[t] || '#93939A';
 /* ---------------- 위치 현황(LOCATION MAP) 공간 구조 ---------------- */
 /* 본사 안의 파티션 룸 — 상태명이 곧 방 이름입니다. (대여는 해당 장비가 있을 때만 노출) */
 LT.HQ_ROOMS = [
-  { key: '보관',   tone: 'store', icon: 'box' },
-  { key: '테스트', tone: 'test',  icon: 'play' },
-  { key: '점검',   tone: 'check', icon: 'wrench' },
-  { key: '대여',   tone: 'rent',  icon: 'swap' }
+  { key: '보관',   tone: 'store',   icon: 'box' },
+  { key: '테스트', tone: 'test',    icon: 'play' },
+  { key: '점검',   tone: 'check',   icon: 'wrench' },
+  { key: '평가',   tone: 'eval',    icon: 'gauge' },
+  { key: '공정개발', tone: 'process', icon: 'gear' },
+  { key: '대여',   tone: 'rent',    icon: 'swap' }
 ];
 LT.HQ_ROOM_META = LT.HQ_ROOMS.reduce(function (m, r) { m[r.key] = r; return m; }, {});
 
@@ -2087,7 +2113,15 @@ LT.particle = function (word, withBatchim, withoutBatchim) {
   if (code < 0xAC00 || code > 0xD7A3) return withoutBatchim;
   return ((code - 0xAC00) % 28) ? withBatchim : withoutBatchim;
 };
-LT.eul = function (w) { return LT.particle(w, '으로', '로'); };
+LT.eul = function (w) {
+  /* 으로/로: 받침이 없거나 받침이 ㄹ이면 '로', 그 밖의 받침이면 '으로' */
+  const s = String(w == null ? '' : w).trim();
+  if (!s) return '로';
+  const code = s.charCodeAt(s.length - 1);
+  if (code < 0xAC00 || code > 0xD7A3) return '로';
+  const jong = (code - 0xAC00) % 28;
+  return (jong === 0 || jong === 8) ? '로' : '으로';
+};
 LT.iga = function (w) { return LT.particle(w, '이', '가'); };
 
 /* ---------------- storage adapter ---------------- */
@@ -2116,11 +2150,11 @@ LT.storage = {
 };
 
 /* ---------------- seed data · ESL100 실물 관리대장 85대 ---------------- */
-LT.SEED_VERSION = 'esl100_85_real_v2';
+LT.SEED_VERSION = 'esl100_85_real_v3';
 LT.SEED_PREV_VERSIONS = ['esl100_85_v1'];
 LT.SEED_MODEL = 'ESL100';
 LT.SEED_SOURCE = 'ESL100 실물 관리대장 · 2026-12-03 기준 85대';
-/* [NO, Serial, 분류(6종), 상세상태, 현재위치, 1차 출하, 1차 회수, 2차 출하, 2차 회수]
+/* [NO, Serial, 분류(8종), 상세상태, 현재위치, 1차 출하, 1차 회수, 2차 출하, 2차 회수]
    상세상태는 관리대장 원문 표기를 그대로 담고, 비어 있으면 분류명을 그대로 표시합니다. */
 LT.SEED_UNITS = [
   [1, 'ESH1909A01A0', '폐기', '', '폐기', '', '', '', ''],
@@ -2143,11 +2177,11 @@ LT.SEED_UNITS = [
   [18, 'ESH2202A18A3', '폐기', '', '폐기', '2023-04-04', '2025-11-19', '', ''],
   [19, 'ESH2203A19A4', '보관', '', '레이저팀', '2022-03-04', '2022-09-08', '2023-04-17', '2024-10-18'],
   [20, 'ESH2203A20A2', '폐기', '', '폐기', '2022-07-21', '', '', ''],
-  [21, 'ESH2203A21A2', '점검', '개발[공정]', '공정실', '2022-07-22', '2024-09-01', '', ''],
+  [21, 'ESH2203A21A2', '공정개발', '개발[공정]', '공정실', '2022-07-22', '2024-09-01', '', ''],
   [22, 'ESH2205A22A4', '폐기', '', '폐기', '', '', '', ''],
   [23, 'ESH2206A23A4', '출하', '', 'SD', '2023-06-30', '2023-12-13', '2024-04-01', ''],
   [24, 'ESH2208A24A4', '출하', '', 'ATK5', '2024-03-01', '2024-04-24', '2024-10-04', ''],
-  [25, 'ESH2208A25A3', '점검', '개발[공정]', '공정실', '2022-12-09', '2024-08-15', '', ''],
+  [25, 'ESH2208A25A3', '공정개발', '개발[공정]', '공정실', '2022-12-09', '2024-08-15', '', ''],
   [26, 'ESH2210A26A4', '보관', '', '레이저팀', '2024-09-05', '2026-06-16', '', ''],
   [27, 'ESH2209A27A4', '폐기', '', '폐기', '2023-10-10', '2025-05-08', '', ''],
   [28, 'ESH2212A28A3', '테스트', 'UV80W Test', '레이저팀', '2023-08-16', '2024-06-07', '', ''],
@@ -2183,7 +2217,7 @@ LT.SEED_UNITS = [
   [58, 'ESH2502A58A6', '테스트', '', '레이저팀', '2025-03-07', '2026-07-25', '', ''],
   [59, 'ESH2503A59A6', '점검', '개발[사업부]', 'Grooving', '', '', '', ''],
   [60, 'ESH2503A60A6', '출하', '', 'ATK5', '2025-04-09', '', '', ''],
-  [61, 'ESH2504A61A6', '테스트', '평가 중', '레이저팀', '2025-05-08', '', '', ''],
+  [61, 'ESH2504A61A6', '평가', '평가 중', '레이저팀', '2025-05-08', '', '', ''],
   [62, 'ESH2504A62A6', '출하', '', 'SCK', '2025-04-22', '2026-07-22', '', ''],
   [63, 'ESH2504A63A6', '출하', '', 'SCK', '2025-05-13', '', '', ''],
   [64, 'ESH2504A64A6', '출하', '', 'SJ-Semi', '2025-06-11', '', '', ''],
@@ -2201,22 +2235,24 @@ LT.SEED_UNITS = [
   [76, 'ESH2511A76A6', '출하', '', 'ASEK', '2026-04-07', '', '', ''],
   [77, 'ESH2601A77A6', '출하', '', 'SCK', '2026-05-21', '', '', ''],
   [78, 'ESH2601A78A6', '출하', '', 'ATK5', '2026-08-01', '', '', ''],
-  [79, 'ESH2605A79A6', '테스트', '가공평가완료', 'Grooving', '', '', '', ''],
+  [79, 'ESH2605A79A6', '평가', '가공평가완료', 'Grooving', '', '', '', ''],
   [80, 'ESH2606A80A6', '출하', '', 'ATK5', '2026-07-30', '', '', ''],
   [81, 'ESH2607A81A6', '출하', '', 'ATK5', '', '', '', ''],
-  [82, 'ESH2608A82A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
-  [83, 'ESH2608A83A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
-  [84, 'ESH2611A84A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
-  [85, 'ESH2611A85A6', '테스트', '평가중', '레이저팀', '', '', '', ''],
+  [82, 'ESH2608A82A6', '평가', '평가중', '레이저팀', '', '', '', ''],
+  [83, 'ESH2608A83A6', '평가', '평가중', '레이저팀', '', '', '', ''],
+  [84, 'ESH2611A84A6', '평가', '평가중', '레이저팀', '', '', '', ''],
+  [85, 'ESH2611A85A6', '평가', '평가중', '레이저팀', '', '', '', ''],
 ];
 LT.SEED_SERIALS = LT.SEED_UNITS.map(function (u) { return u[1]; });
 
-/* 관리대장 상태 표기 → 6개 기본 분류 */
+/* 관리대장 상태 표기 → 8개 기본 분류 */
 LT.STATUS_MAP = {
   '출하': '출하', '폐기': '폐기',
   '보관': '보관', '보관[사내활용]': '보관', '보관[폐기예정]': '보관',
-  '테스트': '테스트', 'UV80W Test': '테스트', '평가 중': '테스트', '평가중': '테스트', '가공평가완료': '테스트',
-  '개발[사업부]': '점검', '개발[공정]': '점검', 'Refurbish': '점검', '점검': '점검',
+  '테스트': '테스트', 'UV80W Test': '테스트',
+  '평가': '평가', '평가 중': '평가', '평가중': '평가', '가공평가완료': '평가',
+  '공정개발': '공정개발', '개발[공정]': '공정개발',
+  '개발[사업부]': '점검', 'Refurbish': '점검', '점검': '점검',
   '대여': '대여'
 };
 LT.statusOf = function (detail) {
@@ -2380,6 +2416,36 @@ LT.applyPatch39_71 = function (db) {
   return touched.length ? touched : false;
 };
 
+/* ---------------- one-time data patch · 평가 / 공정개발 분류 (2026-12-03) ----------------
+   상태 8종(평가·공정개발 추가)을 이미 받아 둔 브라우저(localStorage)의 기존 데이터를 한 번만 정리합니다.
+   · 상세 표기가 평가 계열(평가 중·평가중·가공평가완료)이고 아직 분류가 `테스트`인 장비 → `평가`
+   · 상세 표기가 `개발[공정]`이고 아직 분류가 `점검`인 장비 → `공정개발`
+   이미 분류를 바꿔 둔 레코드는 손대지 않으며, 실행 여부는 db.patches.patchEvalProcessDev_v1 에 남겨 다시 돌지 않습니다. */
+LT.PATCH_EVAL_PROCESS_KEY = 'patchEvalProcessDev_v1';
+LT.applyPatchEvalProcessDev = function (db) {
+  if (!db || (db.patches && db.patches[LT.PATCH_EVAL_PROCESS_KEY])) return false;
+  const EVAL_DETAILS = ['평가 중', '평가중', '가공평가완료'];
+  const lasers = Array.isArray(db.lasers) ? db.lasers : [];
+  const at = new Date().toISOString();
+  const touched = [];
+  lasers.forEach(function (l) {
+    if (!l) return;
+    const detail = String(l.detailStatus || '').trim();
+    if (l.status === '테스트' && EVAL_DETAILS.indexOf(detail) >= 0) {
+      l.status = '평가';
+      l.updatedAt = at;
+      touched.push('NO.' + LT.pad(Number(l.no) || 0));
+    } else if (l.status === '점검' && detail === '개발[공정]') {
+      l.status = '공정개발';
+      l.updatedAt = at;
+      touched.push('NO.' + LT.pad(Number(l.no) || 0));
+    }
+  });
+  db.patches = Object.assign({}, db.patches || {});
+  db.patches[LT.PATCH_EVAL_PROCESS_KEY] = at;
+  return touched.length ? touched : false;
+};
+
 /* ---------------- store ---------------- */
 LT.store = {
   db: null,
@@ -2403,9 +2469,13 @@ LT.store = {
     }
     this.db = this.normalizeDb(db);
     const patched = LT.applyPatch39_71(this.db);
+    const reclassified = LT.applyPatchEvalProcessDev(this.db);
     this.persist('init', true);
     if (patched && LT.toast) {
       LT.toast(patched.join(' · ') + ' 위치·상태를 관리대장 기준으로 정정했습니다.');
+    }
+    if (reclassified && LT.toast) {
+      LT.toast(reclassified.length + '대를 평가·공정개발 상태로 분류했습니다.');
     }
     return this.db;
   },
@@ -2535,7 +2605,7 @@ LT.store = {
     if (prevStatus !== laser.status) noteBits.push('상태 ' + prevStatus + ' → ' + laser.status);
     else noteBits.push('상태 ' + laser.status + ' 유지');
     if (target.kind === 'hq' && laser.location) noteBits.push('현재위치 표기 유지(' + laser.location + ')');
-    if (prevDetail && !laser.detailStatus) noteBits.push('상세 표기 \'' + prevDetail + '\'는 분류가 달라 지움');
+    if (prevDetail && !laser.detailStatus) noteBits.push('상세 표기 \'' + prevDetail + '\' · 분류가 달라 지움');
 
     this.pushHistory(laser, {
       type: '위치 변경',
@@ -2808,7 +2878,7 @@ function labelOf(field) {
 LT.labelOf = labelOf;
 
 /* 상태 → 이력 구분 옵션 (이력 관리 탭) */
-LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검', '테스트', '대여', '담당자 변경', '위치 변경', '사용시간 변경', '폐기', '메모'];
+LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검', '테스트', '평가', '공정개발', '대여', '담당자 변경', '위치 변경', '사용시간 변경', '폐기', '메모'];
 
 /* ================= 02-export.js ================= */
 /* ==========================================================================
@@ -3006,7 +3076,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
     return s + ' 중';
   }
 
-  /* 상세 표기(보관[사내활용]·UV80W Test 등)를 그대로 보여주되 색은 6분류 기준 */
+  /* 상세 표기(보관[사내활용]·UV80W Test 등)를 그대로 보여주되 색은 분류 기준 */
   function pillFor(laser) {
     const m = statusMeta(laser.status || '');
     return '<span class="pill" style="background:' + m.soft + ';color:' + m.color + '">' +
@@ -3657,7 +3727,9 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       box: '<path d="M3 6.4 8 3.6l5 2.8v6.4l-5 2.8-5-2.8V6.4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 6.4 8 9.2l5-2.8M8 9.2v6.4" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
       play: '<path d="M6.6 5.2v5.6L11.2 8 6.6 5.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
       wrench: '<path d="M11.6 4.4a3 3 0 0 1-3.9 3.9L4.4 11.6l-1.3-1.3 3.3-3.3a3 3 0 0 1 3.9-3.9L8.7 5.1l1.2 1.2 1.7-1.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
-      swap: '<path d="M4 7h8m0 0-2.2-2.2M12 7l-2.2 2.2M12 11H4m0 0 2.2 2.2M4 11l2.2-2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'
+      swap: '<path d="M4 7h8m0 0-2.2-2.2M12 7l-2.2 2.2M12 11H4m0 0 2.2 2.2M4 11l2.2-2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      gauge: '<path d="M3.2 11.2a4.9 4.9 0 0 1 9.6 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8 11.2 10.6 7.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="currentColor"/><path d="M2.9 13.1h10.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+      gear: '<circle cx="8" cy="8" r="1.9" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.4v1.5M8 12.1v1.5M2.4 8h1.5M12.1 8h1.5M4.05 4.05l1.05 1.05M10.9 10.9l1.05 1.05M11.95 4.05 10.9 5.1M5.1 10.9l-1.05 1.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
     }[name] || '';
     return '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">' + p + '</svg>';
   }
@@ -3752,7 +3824,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       '<div class="map-block-head">' + icoHouse('map-block-ico') +
         '<h2 class="map-block-title">본사<span>사내</span></h2>' +
         '<span class="map-block-count">' + count + ' 대</span></div>' +
-      '<div class="hq-rooms' + (rooms.length === 1 ? ' is-single' : '') + '" style="grid-template-columns:repeat(' + Math.max(1, rooms.length) + ',minmax(0,1fr))">' + inner + '</div>' +
+      '<div class="hq-rooms' + (rooms.length === 1 ? ' is-single' : '') + '" data-count="' + rooms.length + '">' + inner + '</div>' +
     '</section>';
   }
 
@@ -3809,7 +3881,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
   function mapDistHtml() {
     const counts = LT.store.statusCounts();
     const total = counts['전체'] || 0;
-    const order = ['보관', '테스트', '점검', '출하', '대여', '폐기'].filter((s) => (counts[s] || 0) > 0);
+    const order = ['보관', '테스트', '점검', '평가', '공정개발', '출하', '대여', '폐기'].filter((s) => (counts[s] || 0) > 0);
     let acc = 0;
     const segs = order.map((s) => {
       const c = counts[s] || 0;
@@ -3853,10 +3925,16 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
 
     const elCanvas = q('mapCanvas');
     if (elCanvas) {
-      const cols = canvas.length >= 3 ? '1.52fr 1.28fr 0.66fr'
+      /* 본사 룸이 4개 이상이면(평가·공정개발 추가) 본사 블록을 한 줄 전체 폭으로 올려
+         5개 룸이 좁아지지 않게 합니다. 고객사·폐기는 그 아래 두 칸으로 배치합니다. */
+      const wideHq = showHq && hqRooms.length >= 4;
+      let cols;
+      if (wideHq) cols = canvas.length >= 3 ? '1.55fr 0.72fr' : (showCust ? '1.5fr 0.6fr' : '1fr');
+      else cols = canvas.length >= 3 ? '1.52fr 1.28fr 0.66fr'
         : canvas.length === 2 ? (showHq ? '1.5fr 1fr' : '1.6fr 0.7fr')
         : '1fr';
       elCanvas.style.gridTemplateColumns = cols;
+      elCanvas.classList.toggle('is-hq-wide', wideHq);
       elCanvas.innerHTML = canvas.join('');
     }
     const elTree = q('mapTree');
