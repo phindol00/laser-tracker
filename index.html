@@ -1228,7 +1228,7 @@ select.input {
 .disposal-stage .unit-svg { width: 42px; height: 40px; opacity: .8; filter: grayscale(.6) drop-shadow(0 4px 4px rgba(16, 24, 40, .12)); }
 .disposal-stage .unit:hover .unit-svg { opacity: 1; filter: grayscale(.1) drop-shadow(0 7px 6px rgba(16, 24, 40, .2)); }
 .map-block--disposal.is-drop { box-shadow: 0 0 0 2.5px #9A6B6B, 0 16px 30px -26px rgba(16, 24, 40, .7); }
-.disp-note { font-size: 10px; color: var(--ink-4); text-align: center; padding: 6px 4px 0; line-height: 1.5; }
+.disp-note { font-size: 9.5px; color: var(--ink-4); text-align: center; padding: 7px 2px 1px; line-height: 1.45; word-break: keep-all; }
 
 /* ---------------- 하단 패널 ---------------- */
 .map-bottom { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 13px; }
@@ -3740,7 +3740,7 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       '<div class="disposal-stage">' +
         (units ? '<div class="unit-grid">' + units + '</div>' : '<div class="map-log-empty">폐기 장비가 없습니다.</div>') +
       '</div>' +
-      '<p class="disp-note">여기로 옮기면 확인 후 폐기 처리되고 이력에 남습니다.</p>' +
+      '<p class="disp-note">옮기면 확인 후 폐기 처리 · 이력 기록</p>' +
     '</section>';
   }
 
