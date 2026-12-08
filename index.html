@@ -707,6 +707,89 @@ select.input {
 .log-form { display: flex; gap: 8px; margin-bottom: 14px; }
 .log-form .input { flex: 1; height: 34px; font-size: 12.5px; }
 
+/* ---------- 상세 패널 3.0.3 — 기본 정보 / 전체 이력 탭 ---------- */
+.d-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.d-tabs {
+  display: flex; gap: 5px; padding: 8px 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.d-tab {
+  flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid transparent; background: transparent;
+  font-size: 12.5px; font-weight: 560; color: var(--ink-3);
+  transition: background 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.16s;
+}
+.d-tab:hover { background: rgba(20, 24, 33, 0.045); color: var(--ink); }
+.d-tab.active {
+  background: #fff; border-color: rgba(20, 24, 33, 0.08); color: var(--ink); font-weight: 650;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 8px 18px -14px rgba(16, 24, 40, 0.4);
+}
+.d-tab-n {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 19px; height: 18px; padding: 0 6px; border-radius: 20px;
+  background: rgba(20, 24, 33, 0.06); color: var(--ink-3);
+  font-size: 10.5px; font-weight: 640; font-variant-numeric: tabular-nums;
+}
+.d-tab.active .d-tab-n { background: var(--accent-soft); color: var(--accent-deep); }
+.d-pane[hidden] { display: none !important; }
+
+.d-hist-head { padding: 13px 24px 11px; border-bottom: 1px solid var(--line); background: rgba(255, 255, 255, 0.4); }
+.d-hist-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.d-sortseg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(20, 24, 33, 0.055); }
+.d-sortbtn {
+  height: 27px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent;
+  font-size: 11.5px; font-weight: 560; color: var(--ink-3); transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+}
+.d-sortbtn:hover { color: var(--ink); }
+.d-sortbtn.active { background: #fff; color: var(--ink); font-weight: 650; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08); }
+.d-hist-sum { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.d-hist-cats { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
+.d-cat {
+  display: inline-flex; align-items: center; gap: 5px; height: 27px; padding: 0 10px;
+  border-radius: 20px; border: 1px solid var(--line); background: #fff;
+  font-size: 11.5px; font-weight: 520; color: var(--ink-2); transition: all 0.16s;
+}
+.d-cat b { font-size: 10.5px; font-weight: 620; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.d-cat:hover { border-color: var(--line-strong); color: var(--ink); }
+.d-cat.active { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 620; }
+.d-cat.active b { color: rgba(255, 255, 255, 0.72); }
+.d-hist-head .log-form { margin: 10px 0 0; }
+.d-hist-caption { font-size: 10.5px; color: var(--ink-3); margin-top: 8px; line-height: 1.5; }
+
+.d-hist-list { list-style: none; margin: 0; padding: 0; }
+.hx-item {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px;
+  padding: 13px 24px; border-bottom: 1px solid var(--line);
+}
+.hx-item:last-child { border-bottom: 0; }
+.hx-seq {
+  margin-top: 1px; width: 22px; height: 22px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(20, 24, 33, 0.045); color: var(--ink-3);
+  font-family: var(--mono); font-size: 10.5px; font-variant-numeric: tabular-nums;
+}
+.hx-body { min-width: 0; }
+.hx-top { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.hx-type { font-size: 11.5px; font-weight: 640; }
+.hx-date { font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hx-date b { font-weight: 620; color: var(--ink-3); }
+.hx-rel { margin-left: auto; font-size: 10px; color: var(--ink-4); white-space: nowrap; }
+.hx-change { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+.hx-field { font-size: 11px; font-weight: 560; color: var(--ink-3); margin-right: 1px; }
+.hx-from { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(20, 24, 33, 0.22); }
+.hx-arrow { color: var(--ink-4); font-size: 10.5px; }
+.hx-to { font-weight: 620; color: var(--ink); word-break: break-word; }
+.hx-note { margin-top: 5px; padding: 6px 9px; border-radius: 8px; background: rgba(20, 24, 33, 0.035); font-size: 12px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+.hx-actor { margin-top: 4px; font-size: 10.5px; color: var(--ink-3); }
+.d-hist-empty { padding: 30px 24px 42px; text-align: center; }
+.d-hist-empty-t { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.d-hist-empty-s { margin-top: 5px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
+.d-hist-empty .btn { margin-top: 14px; }
+
 .timeline { position: relative; padding-left: 20px; }
 .timeline::before { content: ""; position: absolute; left: 4px; top: 6px; bottom: 8px; width: 1px; background: linear-gradient(180deg, rgba(20,24,33,0.14), rgba(20,24,33,0.06)); }
 .tl-item { position: relative; padding: 0 0 16px; }
@@ -911,6 +994,11 @@ select.input {
   .select-field select { flex: 1; }
   .d-grid { grid-template-columns: 1fr; }
   .d-grid.d-grid-4 { grid-template-columns: 1fr 1fr; }
+  .d-tabs { padding: 7px 14px; gap: 4px; }
+  .d-tab { height: 36px; font-size: 12px; }
+  .d-hist-head { padding: 12px 14px 10px; }
+  .hx-item { padding: 12px 14px; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
+  .d-hist-empty { padding: 26px 14px 36px; }
   .setting-row { flex-direction: column; align-items: flex-start; gap: 8px; }
   .kv-list > div { flex-direction: column; align-items: flex-start; gap: 3px; }
   .kv-list dd { text-align: left; }
@@ -1776,7 +1864,7 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>3.0.0 · Phase 04 · LOCATION MAP (2.5D 룸 파티션)</dd></div>
+          <div><dt>버전</dt><dd>3.0.3 · Phase 06 · 상세 패널 전체 이력(시간순) 탭</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
           <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 설정</dd></div>
@@ -1836,7 +1924,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.0.2';
+LT.APP_VERSION = '3.0.3';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
 
 LT.STATUS_META = {
@@ -2991,6 +3079,23 @@ LT.labelOf = labelOf;
 /* 상태 → 이력 구분 옵션 (이력 관리 탭) */
 LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검', '테스트', '평가', '공정개발', '대여', '담당자 변경', '위치 변경', '사용시간 변경', '폐기', '메모'];
 
+/* 상세 패널 '전체 이력' 탭의 유형 필터
+   이력 한 건은 반드시 셋 중 하나로 분류되어, 어떤 필터에서도 빠지지 않습니다.
+   · 메모              : 수동으로 남긴 메모
+   · 출하/회수         : 출하일·회수일 변경, 회수·반납 기록
+   · 상태/위치         : 그 밖의 모든 변경(상태·위치·담당자·사용시간·등록·제작·정보 수정 등) */
+LT.HISTORY_CATEGORIES = ['전체', '상태/위치', '출하/회수', '메모'];
+LT.historyCategory = function (h) {
+  if (!h) return '상태/위치';
+  const type = String(h.type || '').trim();
+  const field = String(h.field || '').trim();
+  if (type === '메모' || field === '메모') return '메모';
+  if (/출하일|회수일/.test(field)) return '출하/회수';
+  if (field === '상태' || field === '상세 상태') return '상태/위치';
+  if (type === '출하' || type === '회수' || type === '반납') return '출하/회수';
+  return '상태/위치';
+};
+
 /* ================= 02-export.js ================= */
 /* ==========================================================================
    LASER TRACKER · 02 Excel export (SheetJS)
@@ -3168,6 +3273,9 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
     exportStatus: '출하',
     includeHistory: true,
     drawerId: null,
+    drawerTab: 'info',        /* 상세 패널 탭 — 'info' | 'history' */
+    histSort: 'asc',          /* 전체 이력 정렬 — 'asc'(시간순, 기본) | 'desc'(최신순) */
+    histCat: '전체',          /* 전체 이력 유형 필터 */
     mapFilter: '전체',
     mapSel: null,
     dragId: null
@@ -4147,12 +4255,66 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
   function renderDrawer() {
     const laser = LT.store.laserById(state.drawerId);
     if (!laser) { closeDetail(); return; }
-    const m = statusMeta(laser.status);
     const u = LT.usageInfo(laser);
-    const hist = (laser.history || []).slice().sort((a, b) => new Date(b.at) - new Date(a.at));
+    const allHist = (laser.history || []).slice();
+    const histDesc = allHist.slice().sort((a, b) => new Date(b.at) - new Date(a.at));
     const registered = LT.fmtDate(laser.createdAt);
-    const latestAt = hist.length ? hist[0].at : (laser.updatedAt || laser.createdAt);
+    const latestAt = histDesc.length ? histDesc[0].at : (laser.updatedAt || laser.createdAt);
     const updated = LT.relTime(latestAt);
+
+    /* ---- 전체 이력 탭: 시간순(기본) 나열 · 유형 필터 ----
+       이력 배열의 원래 순서를 시간순 번호로 삼아, 정렬을 바꿔도 번호가 흔들리지 않습니다. */
+    if (LT.HISTORY_CATEGORIES.indexOf(state.histCat) < 0) state.histCat = '전체';
+    if (state.histSort !== 'desc') state.histSort = 'asc';
+    if (state.drawerTab !== 'history') state.drawerTab = 'info';
+    const histRows = allHist.map((h, i) => ({ h: h, i: i }));
+    const histCounts = { '전체': histRows.length, '상태/위치': 0, '출하/회수': 0, '메모': 0 };
+    histRows.forEach((r) => {
+      const c = LT.historyCategory(r.h);
+      if (histCounts[c] != null) histCounts[c]++;
+    });
+    const shownHist = histRows
+      .filter((r) => state.histCat === '전체' || LT.historyCategory(r.h) === state.histCat)
+      .sort((a, b) => {
+        const d = new Date(a.h.at) - new Date(b.h.at);
+        const order = d !== 0 ? d : (a.i - b.i);
+        return state.histSort === 'desc' ? -order : order;
+      });
+
+    const histRowHtml = (r) => {
+      const h = r.h;
+      const color = LT.typeColor(h.type);
+      const stamp = LT.fmtDateTime(h.at);
+      const date = stamp ? stamp.slice(0, 10) : LT.fmtDate(h.at);
+      const time = stamp && stamp.length > 10 ? stamp.slice(11) : '';
+      const ch = changeHtml(h, 'hx');
+      return '<li class="hx-item">' +
+        '<span class="hx-seq">' + (r.i + 1) + '</span>' +
+        '<div class="hx-body">' +
+          '<div class="hx-top">' +
+            '<span class="hx-type" style="color:' + color + '">' + esc(h.type || '기록') + '</span>' +
+            '<span class="hx-date">' + esc(date) + (time ? ' <b>' + esc(time) + '</b>' : '') + '</span>' +
+            '<span class="hx-rel">' + esc(LT.relTime(h.at)) + '</span>' +
+          '</div>' +
+          (ch ? '<div class="hx-change">' + ch + '</div>' : '') +
+          (h.note ? '<div class="hx-note">' + esc(h.note) + '</div>' : '') +
+          (h.actor ? '<div class="hx-actor">기록자 · ' + esc(h.actor) + '</div>' : '') +
+        '</div>' +
+      '</li>';
+    };
+
+    const histEmpty = '<li class="d-hist-empty">' +
+      '<p class="d-hist-empty-t">' + (allHist.length ? '이 유형의 이력이 없습니다.' : '아직 기록된 이력이 없습니다.') + '</p>' +
+      '<p class="d-hist-empty-s">상태·위치를 바꾸거나 위에 메모를 남기면 이곳에 시간순으로 쌓입니다.</p>' +
+      (allHist.length && state.histCat !== '전체'
+        ? '<button class="btn btn-sm" type="button" data-hcat="전체">전체 이력 보기</button>' : '') +
+      '</li>';
+
+    const sortBtn = (key, label) => '<button class="d-sortbtn' + (state.histSort === key ? ' active' : '') +
+      '" type="button" data-hsort="' + key + '" aria-pressed="' + (state.histSort === key) + '">' + label + '</button>';
+    const catChip = (key) => '<button class="d-cat' + (state.histCat === key ? ' active' : '') +
+      '" type="button" data-hcat="' + key + '" aria-pressed="' + (state.histCat === key) + '">' +
+      key + ' <b>' + histCounts[key] + '</b></button>';
 
     const field = (label, value, opts) => {
       opts = opts || {};
@@ -4168,32 +4330,31 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         '<span class="dot" style="background:' + (laser.status === s ? '#fff' : sm.color) + '"></span>' + s + '</button>';
     }).join('');
 
-    const timeline = hist.length ? hist.map((h, i) => {
-      const color = LT.typeColor(h.type);
-      const ch = changeHtml(h, 'tl');
-      return '<li class="tl-item' + (i === hist.length - 1 ? ' first' : '') + '">' +
-        '<span class="tl-dot" style="border-color:' + color + '"></span>' +
-        '<div class="tl-top"><span class="tl-type" style="color:' + color + '">' + esc(h.type) + '</span>' +
-        '<span class="tl-time">' + LT.fmtDateTime(h.at).replace(' ', ' · ') + '</span></div>' +
-        (ch ? '<div class="tl-text">' + ch + '</div>' : '') +
-        (h.note ? '<div class="tl-note">' + esc(h.note) + '</div>' : '') +
-        '<div class="tl-actor">' + (h.actor ? '기록자 · ' + esc(h.actor) : '') + '</div>' +
-      '</li>';
-    }).join('') : '<li class="empty-inline">아직 기록이 없습니다.</li>';
+    const tabBtn = (key, label, count) => '<button class="d-tab' + (state.drawerTab === key ? ' active' : '') +
+      '" type="button" role="tab" data-dtab="' + key + '" aria-selected="' + (state.drawerTab === key) + '">' +
+      label + (count == null ? '' : ' <span class="d-tab-n">' + count + '</span>') + '</button>';
 
     q('drawerContent').innerHTML =
-      '<div class="drawer-scroll">' +
+      '<div class="d-shell">' +
         '<div class="d-head">' +
           '<div class="d-head-top"><span class="d-kicker">#' + (laser.mapUid || '—') + ' · NO.' + String(laser.no).padStart(3, '0') + ' · ' + esc(laser.model || '모델 미지정') + '</span>' +
             '<button class="d-close" type="button" data-close-drawer aria-label="닫기">✕</button></div>' +
           '<div class="d-title-row"><span class="d-serial">' + esc(laser.serial) + '</span>' + pillFor(laser) + '</div>' +
-          '<p class="d-sub">등록 ' + registered + ' · 최근 수정 ' + updated + '</p>' +
+          '<p class="d-sub">등록 ' + registered + ' · 최근 수정 ' + updated + ' · 이력 ' + allHist.length + '건</p>' +
           '<div class="d-actions">' +
             '<button class="btn btn-sm" type="button" data-edit-laser="' + laser.id + '">정보 수정</button>' +
             '<button class="btn btn-sm" type="button" data-export-one="' + laser.id + '">이 레이저 엑셀</button>' +
             '<button class="btn btn-sm btn-danger-quiet" type="button" data-delete-laser="' + laser.id + '">삭제</button>' +
           '</div>' +
         '</div>' +
+
+        '<div class="d-tabs" role="tablist" aria-label="상세 정보 · 이력">' +
+          tabBtn('info', '기본 정보') +
+          tabBtn('history', '전체 이력', allHist.length) +
+        '</div>' +
+
+        '<div class="drawer-scroll" id="drawerScroll">' +
+          '<div class="d-pane" data-pane="info"' + (state.drawerTab === 'info' ? '' : ' hidden') + '>' +
 
         '<section class="d-section">' +
           '<div class="d-section-head"><h3 class="d-section-title">기본 정보</h3>' +
@@ -4265,14 +4426,26 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
             : '<p class="panel-note d-hours-hint">출하·회수 날짜로 자동 산출 중입니다. 직접 누적은 출하 날짜가 없을 때만 사용합니다.</p>') +
         '</section>' +
 
-        '<section class="d-section">' +
-          '<div class="d-section-head"><h3 class="d-section-title">변경 이력</h3><span class="panel-note">' + hist.length + '건</span></div>' +
-          '<form class="log-form" id="logForm">' +
-            '<input class="input" id="logInput" type="text" maxlength="200" placeholder="수동 이력 기록 (예: 광학계 정렬 완료)" autocomplete="off">' +
-            '<button class="btn btn-sm" type="submit">기록</button>' +
-          '</form>' +
-          '<ul class="timeline">' + timeline + '</ul>' +
-        '</section>' +
+          '</div>' +
+
+          '<div class="d-pane d-pane-history" data-pane="history"' + (state.drawerTab === 'history' ? '' : ' hidden') + '>' +
+            '<div class="d-hist-head">' +
+              '<div class="d-hist-top">' +
+                '<div class="d-sortseg" role="group" aria-label="이력 정렬">' + sortBtn('asc', '시간순') + sortBtn('desc', '최신순') + '</div>' +
+                '<span class="d-hist-sum">' + (state.histCat === '전체' ? '전체 ' + histCounts['전체'] + '건' : state.histCat + ' ' + histCounts[state.histCat] + '건') + '</span>' +
+              '</div>' +
+              '<div class="d-hist-cats">' + LT.HISTORY_CATEGORIES.map(catChip).join('') + '</div>' +
+              '<form class="log-form" id="logForm">' +
+                '<input class="input" id="logInput" type="text" maxlength="200" placeholder="수동 이력 기록 (예: 광학계 정렬 완료)" autocomplete="off">' +
+                '<button class="btn btn-sm" type="submit">기록</button>' +
+              '</form>' +
+              '<p class="d-hist-caption">' + (state.histSort === 'asc'
+                ? '오래된 이력 → 최신 이력 순으로 나열합니다.'
+                : '최신 이력 → 오래된 이력 순으로 나열합니다.') + '</p>' +
+            '</div>' +
+            '<ol class="d-hist-list">' + (shownHist.length ? shownHist.map(histRowHtml).join('') : histEmpty) + '</ol>' +
+          '</div>' +
+        '</div>' +
       '</div>';
 
     const logForm = q('logForm');
@@ -4285,6 +4458,9 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
         LT.store.addLog(laser.id, text);
         flashSave();
         renderDrawer();
+        /* 방금 남긴 메모가 보이도록 — 시간순이면 맨 아래, 최신순이면 맨 위로 */
+        const sc = q('drawerScroll');
+        if (sc && state.drawerTab === 'history') sc.scrollTop = state.histSort === 'asc' ? sc.scrollHeight : 0;
         if (state.view !== 'dashboard') renderTable();
         else renderDashboard();
         LT.toast('이력이 기록되었습니다.');
@@ -4603,6 +4779,14 @@ LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검'
       if (tab) { goView(tab.dataset.tab); return; }
       const brand = closest('[data-tab]');
       if (brand && brand.classList.contains('brand')) { e.preventDefault(); goView(brand.dataset.tab); return; }
+
+      /* ---- 상세 패널 탭(기본 정보 · 전체 이력) · 이력 정렬 · 유형 필터 ---- */
+      const dtab = closest('[data-dtab]');
+      if (dtab) { state.drawerTab = dtab.dataset.dtab === 'history' ? 'history' : 'info'; renderDrawer(); return; }
+      const hsort = closest('[data-hsort]');
+      if (hsort) { state.histSort = hsort.dataset.hsort === 'desc' ? 'desc' : 'asc'; renderDrawer(); return; }
+      const hcat = closest('[data-hcat]');
+      if (hcat) { state.histCat = hcat.dataset.hcat; renderDrawer(); return; }
 
       if (closest('[data-stat]')) {
         const s = closest('[data-stat]').dataset.stat;
