@@ -9,7 +9,7 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 |---|---|
 | **영구 라이브 URL (GitHub Pages)** | **https://phindol00.github.io/laser-tracker/** |
 | GitHub 저장소 | https://github.com/phindol00/laser-tracker (public, main 루트) |
-| 최종 배포 | 2026-12-09 08:2x KST · commit `(아래 커밋)` · index.html md5 `16386a24…` (3.0.2 2026-12-09 현황 6대 반영) |
+| 최종 배포 | 2026-12-09 08:23 KST · commit `6c58099` · index.html md5 `16386a24…` (3.0.2 2026-12-09 현황 6대 반영) |
 | 파일 크기 | 1,203,282 bytes (약 1.18MB · SheetJS 내장) |
 | 검증용 미리보기 | https://phindol00.github.io/laser-tracker/desktop-preview.html (1440×900) · **/mobile-preview.html** (390×844) |
 | 임시 라이브 URL (ship.page) | https://mighty-neon-4j9ij.ship.place/ |
