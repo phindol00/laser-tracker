@@ -4287,6 +4287,9 @@ LT.historyCategory = function (h) {
       const stamp = LT.fmtDateTime(h.at);
       const date = stamp ? stamp.slice(0, 10) : LT.fmtDate(h.at);
       const time = stamp && stamp.length > 10 ? stamp.slice(11) : '';
+      /* 7일이 지난 이력은 relTime 이 날짜 자체를 돌려주므로, 날짜가 겹치면 표시하지 않습니다. */
+      const rel = LT.relTime(h.at);
+      const relShow = rel && rel !== date ? rel : '';
       const ch = changeHtml(h, 'hx');
       return '<li class="hx-item">' +
         '<span class="hx-seq">' + (r.i + 1) + '</span>' +
@@ -4294,7 +4297,7 @@ LT.historyCategory = function (h) {
           '<div class="hx-top">' +
             '<span class="hx-type" style="color:' + color + '">' + esc(h.type || '기록') + '</span>' +
             '<span class="hx-date">' + esc(date) + (time ? ' <b>' + esc(time) + '</b>' : '') + '</span>' +
-            '<span class="hx-rel">' + esc(LT.relTime(h.at)) + '</span>' +
+            (relShow ? '<span class="hx-rel">' + esc(relShow) + '</span>' : '') +
           '</div>' +
           (ch ? '<div class="hx-change">' + ch + '</div>' : '') +
           (h.note ? '<div class="hx-note">' + esc(h.note) + '</div>' : '') +
