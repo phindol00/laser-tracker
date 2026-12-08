@@ -1836,7 +1836,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.0.1';
+LT.APP_VERSION = '3.0.2';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
 
 LT.STATUS_META = {
@@ -2153,7 +2153,7 @@ LT.storage = {
 LT.SEED_VERSION = 'esl100_85_real_v3';
 LT.SEED_PREV_VERSIONS = ['esl100_85_v1'];
 LT.SEED_MODEL = 'ESL100';
-LT.SEED_SOURCE = 'ESL100 실물 관리대장 · 2026-12-03 기준 85대';
+LT.SEED_SOURCE = 'ESL100 실물 관리대장 · 2026-12-09 기준 85대';
 /* [NO, Serial, 분류(8종), 상세상태, 현재위치, 1차 출하, 1차 회수, 2차 출하, 2차 회수]
    상세상태는 관리대장 원문 표기를 그대로 담고, 비어 있으면 분류명을 그대로 표시합니다. */
 LT.SEED_UNITS = [
@@ -2201,7 +2201,7 @@ LT.SEED_UNITS = [
   [42, 'ESH2405A42A6', '출하', '', 'ATT', '2024-06-28', '', '', ''],
   [43, 'ESH2407A43A6', '폐기', '', '폐기', '2024-07-15', '2026-01-12', '', ''],
   [44, 'ESH2407A44A6', '출하', '', 'ATK5', '2024-08-27', '2026-08-01', '', ''],
-  [45, 'ESH2407A45A6', '출하', '', 'ATK4', '2024-12-09', '', '', ''],
+  [45, 'ESH2407A45A6', '평가', '가공평가', '레이저팀', '2024-12-09', '2026-11-25', '', ''],
   [46, 'ESH2408A46A6', '출하', '', 'STS', '2024-12-17', '', '', ''],
   [47, 'ESH2409A47A6', '출하', '', 'ATT', '2024-09-30', '2025-12-19', '', ''],
   [48, 'ESH2410A48A6', '출하', '', 'Silicon BOX', '2024-11-08', '', '', ''],
@@ -2214,7 +2214,7 @@ LT.SEED_UNITS = [
   [55, 'ESH2502A55A6', '출하', '', 'ATK4', '2025-03-24', '', '', ''],
   [56, 'ESH2502A56A6', '출하', '', 'ATK4', '2025-03-26', '', '', ''],
   [57, 'ESH2502A57A6', '출하', '', 'ATK5', '2025-02-28', '', '', ''],
-  [58, 'ESH2502A58A6', '테스트', '', '레이저팀', '2025-03-07', '2026-07-25', '', ''],
+  [58, 'ESH2502A58A6', '테스트', 'DM사업부 테스트', 'DM사업부', '2025-03-07', '2026-07-25', '', ''],
   [59, 'ESH2503A59A6', '점검', '개발[사업부]', 'Grooving', '', '', '', ''],
   [60, 'ESH2503A60A6', '출하', '', 'ATK5', '2025-04-09', '', '', ''],
   [61, 'ESH2504A61A6', '평가', '평가 중', '레이저팀', '2025-05-08', '', '', ''],
@@ -2227,7 +2227,7 @@ LT.SEED_UNITS = [
   [68, 'ESH2505A68A6', '출하', '', '상해지사', '2025-11-28', '', '', ''],
   [69, 'ESH2506A69A6', '출하', '', '삼성', '2026-01-15', '', '', ''],
   [70, 'ESH2506A70A6', '출하', '', 'ATK5', '2025-09-02', '2026-07-13', '', ''],
-  [71, 'ESH2507A71A6', '점검', '', '레이저팀', '2025-08-14', '2026-11-26', '', ''],
+  [71, 'ESH2507A71A6', '평가', '가공평가', '사업부', '2025-08-14', '2026-11-26', '', ''],
   [72, 'ESH2507A72A6', '출하', '', 'ASEK', '2025-07-25', '', '', ''],
   [73, 'ESH2509A73A6', '출하', '', 'ATK5', '2025-11-28', '', '', ''],
   [74, 'ESH2509A74A6', '출하', '', 'ATK5', '2026-04-27', '', '', ''],
@@ -2239,9 +2239,9 @@ LT.SEED_UNITS = [
   [80, 'ESH2606A80A6', '출하', '', 'ATK5', '2026-07-30', '', '', ''],
   [81, 'ESH2607A81A6', '출하', '', 'ATK5', '', '', '', ''],
   [82, 'ESH2608A82A6', '평가', '평가중', '레이저팀', '', '', '', ''],
-  [83, 'ESH2608A83A6', '평가', '평가중', '레이저팀', '', '', '', ''],
-  [84, 'ESH2611A84A6', '평가', '평가중', '레이저팀', '', '', '', ''],
-  [85, 'ESH2611A85A6', '평가', '평가중', '레이저팀', '', '', '', ''],
+  [83, 'ESH2608A83A6', '평가', '가공평가완료', '레이저팀', '', '', '', ''],
+  [84, 'ESH2611A84A6', '평가', '가공평가완료', '레이저팀', '', '', '', ''],
+  [85, 'ESH2611A85A6', '평가', '가공평가완료', '레이저팀', '', '', '', ''],
 ];
 LT.SEED_SERIALS = LT.SEED_UNITS.map(function (u) { return u[1]; });
 
@@ -2249,8 +2249,8 @@ LT.SEED_SERIALS = LT.SEED_UNITS.map(function (u) { return u[1]; });
 LT.STATUS_MAP = {
   '출하': '출하', '폐기': '폐기',
   '보관': '보관', '보관[사내활용]': '보관', '보관[폐기예정]': '보관',
-  '테스트': '테스트', 'UV80W Test': '테스트',
-  '평가': '평가', '평가 중': '평가', '평가중': '평가', '가공평가완료': '평가',
+  '테스트': '테스트', 'UV80W Test': '테스트', 'DM사업부 테스트': '테스트',
+  '평가': '평가', '평가 중': '평가', '평가중': '평가', '가공평가완료': '평가', '가공평가': '평가',
   '공정개발': '공정개발', '개발[공정]': '공정개발',
   '개발[사업부]': '점검', 'Refurbish': '점검', '점검': '점검',
   '대여': '대여'
@@ -2446,6 +2446,113 @@ LT.applyPatchEvalProcessDev = function (db) {
   return touched.length ? touched : false;
 };
 
+/* ---------------- one-time data patch · 2026-12-09 현황 반영 (NO.045 · 058 · 071 · 083 · 084 · 085) ----------------
+   핀돌 님이 2026-12-09 전달한 장비 변동을, 이미 이전 데이터를 브라우저(localStorage)에 받아 둔
+   사용자에게도 한 번만 반영합니다. 직전 시드 값 그대로인 레코드만 바꾸고, 그 사이 사용자가 직접 고친
+   값은 절대 덮지 않습니다.
+   · NO.045 ESH2407A45A6 : 출하(ATK4) → 평가 / 상세 가공평가 / 위치 레이저팀 / 1차 회수일 2026-11-25
+   · NO.071 ESH2507A71A6 : 점검 → 평가 / 상세 가공평가 / 위치 레이저팀 → 사업부
+   · NO.058 ESH2502A58A6 : 테스트 유지 / 상세 DM사업부 테스트 / 위치 레이저팀 → DM사업부
+   · NO.083·084·085     : 평가 유지 / 상세 평가중 → 가공평가완료 / 위치 레이저팀 유지
+   바뀐 대수는 해당 장비 이력에 2026-11-25 회수 · 2026-12-09 반영으로 남습니다. */
+LT.PATCH_20261209_KEY = 'patch_20261209_v1';
+LT.PATCH_20261209_DATE = '2026-12-09';
+LT.applyPatch20261209 = function (db) {
+  if (!db || (db.patches && db.patches[LT.PATCH_20261209_KEY])) return false;
+  const lasers = Array.isArray(db.lasers) ? db.lasers : [];
+  const bySerial = function (s) {
+    return lasers.find(function (l) {
+      return String((l && l.serial) || '').trim().toUpperCase() === s;
+    }) || null;
+  };
+  const at = LT.isoAt(LT.PATCH_20261209_DATE, '09:00');
+  const touched = [];
+  const log = function (l, entry) {
+    l.history = Array.isArray(l.history) ? l.history : [];
+    l.history.push(Object.assign({
+      id: LT.uid('h'), at: at, type: '정보 수정', field: '', from: '', to: '',
+      note: '', actor: '관리자'
+    }, entry));
+    l.history.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+    l.updatedAt = at;
+  };
+
+  /* NO.045 — ATK4 회수(2026-11-25) 후 수리 완료, 가공 평가로 이동 */
+  const l45 = bySerial('ESH2407A45A6');
+  if (l45 && l45.status === '출하' && String(l45.location || '').trim() === 'ATK4'
+      && !String(l45.returnDate || '').trim()) {
+    l45.returnDate = '2026-11-25';
+    l45.status = '평가';
+    l45.detailStatus = '가공평가';
+    l45.location = '레이저팀';
+    /* 회수 이력은 실제 회수일(2026-11-25)로, 분류·위치 변경은 반영일(2026-12-09)로 남깁니다. */
+    l45.history = Array.isArray(l45.history) ? l45.history : [];
+    l45.history.push({
+      id: LT.uid('h'), at: LT.isoAt('2026-11-25', '16:10'), type: '회수',
+      field: '1차 회수일', from: '', to: '2026-11-25',
+      note: '1차 회수 · ATK4에서 회수, 수리 완료', actor: '관리자'
+    });
+    l45.history.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+    log(l45, {
+      field: '상태·위치', from: '출하 / ATK4', to: '평가 / 레이저팀',
+      note: '2026-12-09 현황 반영 · 수리 완료, 가공 평가 진행'
+    });
+    const info45 = LT.usageInfo(l45);
+    if (info45.mode !== 'manual' && info45.hours !== (Number(l45.hours) || 0)) {
+      const prev45 = Math.round((Number(l45.hours) || 0) * 10) / 10;
+      l45.hours = info45.hours;
+      log(l45, {
+        field: '사용시간', from: prev45, to: info45.hours,
+        note: '1차 회수 확정 · 출하~회수 기간으로 사용시간 고정'
+      });
+    }
+    touched.push('NO.045');
+  }
+
+  /* NO.071 — 사업부 전달 · 가공 평가 (점검 → 평가) */
+  const l71 = bySerial('ESH2507A71A6');
+  if (l71 && l71.status === '점검' && String(l71.location || '').trim() === '레이저팀') {
+    const from = l71.status + ' / ' + l71.location;
+    l71.status = '평가';
+    l71.detailStatus = '가공평가';
+    l71.location = '사업부';
+    log(l71, {
+      field: '상태·위치', from: from, to: '평가 / 사업부',
+      note: '2026-12-09 현황 반영 · 사업부 전달, 가공 평가로 이동'
+    });
+    touched.push('NO.071');
+  }
+
+  /* NO.058 — DM사업부 전달 · 테스트 */
+  const l58 = bySerial('ESH2502A58A6');
+  if (l58 && l58.status === '테스트' && String(l58.location || '').trim() === '레이저팀') {
+    const from = (String(l58.detailStatus || '').trim() || l58.status) + ' / ' + l58.location;
+    l58.detailStatus = 'DM사업부 테스트';
+    l58.location = 'DM사업부';
+    log(l58, {
+      field: '상세 상태·위치', from: from, to: 'DM사업부 테스트 / DM사업부',
+      note: '2026-12-09 현황 반영 · DM사업부 전달, 테스트'
+    });
+    touched.push('NO.058');
+  }
+
+  /* NO.083 · 084 · 085 — 사내 가공 평가 완료 */
+  ['ESH2608A83A6', 'ESH2611A84A6', 'ESH2611A85A6'].forEach(function (serial) {
+    const l = bySerial(serial);
+    if (!l || l.status !== '평가' || String(l.detailStatus || '').trim() !== '평가중') return;
+    l.detailStatus = '가공평가완료';
+    log(l, {
+      field: '상세 상태', from: '평가중', to: '가공평가완료',
+      note: '2026-12-09 현황 반영 · 가공 평가 완료'
+    });
+    touched.push('NO.' + String(Number(l.no) || 0).padStart(3, '0'));
+  });
+
+  db.patches = Object.assign({}, db.patches || {});
+  db.patches[LT.PATCH_20261209_KEY] = new Date().toISOString();
+  return touched.length ? touched : false;
+};
+
 /* ---------------- store ---------------- */
 LT.store = {
   db: null,
@@ -2470,12 +2577,16 @@ LT.store = {
     this.db = this.normalizeDb(db);
     const patched = LT.applyPatch39_71(this.db);
     const reclassified = LT.applyPatchEvalProcessDev(this.db);
+    const updated1209 = LT.applyPatch20261209(this.db);
     this.persist('init', true);
     if (patched && LT.toast) {
       LT.toast(patched.join(' · ') + ' 위치·상태를 관리대장 기준으로 정정했습니다.');
     }
     if (reclassified && LT.toast) {
       LT.toast(reclassified.length + '대를 평가·공정개발 상태로 분류했습니다.');
+    }
+    if (updated1209 && LT.toast) {
+      LT.toast(updated1209.join(' · ') + ' 현황을 관리대장에 반영했습니다.');
     }
     return this.db;
   },
