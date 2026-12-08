@@ -2490,7 +2490,7 @@ LT.applyPatch20261209 = function (db) {
     l45.history.push({
       id: LT.uid('h'), at: LT.isoAt('2026-11-25', '16:10'), type: '회수',
       field: '1차 회수일', from: '', to: '2026-11-25',
-      note: '1차 회수 · ATK4에서 회수, 수리 완료', actor: '관리자'
+      note: '1차 회수 · ATK4에서 회수', actor: '관리자'
     });
     l45.history.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
     log(l45, {
@@ -2502,7 +2502,7 @@ LT.applyPatch20261209 = function (db) {
       const prev45 = Math.round((Number(l45.hours) || 0) * 10) / 10;
       l45.hours = info45.hours;
       log(l45, {
-        field: '사용시간', from: prev45, to: info45.hours,
+        type: '사용시간 변경', field: '사용시간', from: prev45, to: info45.hours,
         note: '1차 회수 확정 · 출하~회수 기간으로 사용시간 고정'
       });
     }
