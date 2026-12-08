@@ -708,7 +708,10 @@ select.input {
 .log-form .input { flex: 1; height: 34px; font-size: 12.5px; }
 
 /* ---------- 상세 패널 3.0.3 — 기본 정보 / 전체 이력 탭 ---------- */
-.d-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* 드로어 본문이 실제로 스크롤되도록 컨테이너 높이를 제한합니다(높은 화면에서 하단이 잘리던 문제 수정) */
+#drawerContent { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.d-shell { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.d-head, .d-tabs { flex: 0 0 auto; }
 .d-tabs {
   display: flex; gap: 5px; padding: 8px 20px;
   border-bottom: 1px solid var(--line);
