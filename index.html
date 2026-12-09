@@ -1452,7 +1452,7 @@ select.input {
 }
 
 /* ==========================================================================
-   3.0.5 · 업그레이드 이력 — Dumper 실적 · 완료 메모
+   3.0.6 · 업그레이드 이력 — 폐기 장비 대상 제외 (Dumper 실적 · 완료 메모는 3.0.5)
    ========================================================================== */
 .subtabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .subtab {
@@ -1531,6 +1531,26 @@ select.input {
   background: rgba(20, 24, 33, .05); color: var(--ink-3);
 }
 .upg-state.done { background: rgba(47, 125, 107, .11); color: #2F7D6B; }
+.upg-state.excluded { background: rgba(154, 107, 107, .10); color: #9A6B6B; font-weight: 560; font-size: 10.5px; }
+
+/* ---- 폐기 장비: 업그레이드 대상 제외 (비활성) ---- */
+.upg-row.is-excluded { background: rgba(20, 24, 33, .018); }
+.upg-row.is-excluded:hover { background: rgba(20, 24, 33, .03); }
+.upg-row.is-excluded .upg-no,
+.upg-row.is-excluded .upg-serial { color: var(--ink-3); }
+.upg-row.is-excluded .upg-sub { opacity: .8; }
+.upg-check.is-off { cursor: not-allowed; }
+.upg-check.is-off input { cursor: not-allowed; }
+.upg-check.is-off .upg-box {
+  border-style: dashed; border-color: rgba(20, 24, 33, .16);
+  background: rgba(20, 24, 33, .03); color: transparent;
+}
+.upg-check.is-off:hover .upg-box { border-color: rgba(20, 24, 33, .16); }
+.upg-check.is-off input:active + .upg-box { transform: none; }
+.d-upg-row.is-excluded { background: rgba(20, 24, 33, .028); }
+.d-upg-row.is-excluded .d-upg-name { color: var(--ink-3); }
+.d-upg-when.excluded { color: #9A6B6B; font-weight: 560; }
+.upg-stat-note { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
 .upg-empty { padding: 44px 20px; text-align: center; }
 .upg-foot { padding: 11px 20px 13px; border-top: 1px solid var(--line); }
 
@@ -1868,7 +1888,7 @@ select.input {
       <div>
         <p class="eyebrow">업그레이드 이력</p>
         <h1 class="page-title">업그레이드 이력</h1>
-        <p class="page-sub">레이저별 업그레이드 진행 여부를 체크로 관리합니다. 체크한 날짜는 <strong>완료 일시</strong>로 남고, 해당 레이저 상세의 <strong>전체 이력</strong>에도 함께 기록됩니다.</p>
+        <p class="page-sub">레이저별 업그레이드 진행 여부를 체크로 관리합니다. 체크한 날짜는 <strong>완료 일시</strong>로 남고, 해당 레이저 상세의 <strong>전체 이력</strong>에도 함께 기록됩니다. <strong>폐기</strong> 장비는 업그레이드 대상에서 빠지며 목록 하단에 비활성으로 표시됩니다.</p>
       </div>
     </div>
 
@@ -1906,7 +1926,7 @@ select.input {
       </div>
       <ul class="upg-list" id="upgradeList"></ul>
       <div class="upg-foot">
-        <p class="foot-note">체크는 누르는 즉시 저장되며, 새로고침하거나 앱을 다시 열어도 유지됩니다. 시리얼을 누르면 해당 레이저 상세와 전체 이력을 볼 수 있습니다.</p>
+        <p class="foot-note">체크는 누르는 즉시 저장되며, 새로고침하거나 앱을 다시 열어도 유지됩니다. 폐기 장비는 대상에서 제외되어 체크할 수 없습니다. 시리얼을 누르면 해당 레이저 상세와 전체 이력을 볼 수 있습니다.</p>
       </div>
     </section>
   </section>
@@ -2060,7 +2080,7 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>3.0.5 · Phase 08 · Dumper 업그레이드 실적 6대 반영</dd></div>
+          <div><dt>버전</dt><dd>3.0.6 · Phase 09 · 업그레이드 대상에서 폐기 장비 제외</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
           <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 설정</dd></div>
@@ -2120,7 +2140,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.0.5';
+LT.APP_VERSION = '3.0.6';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
 
 LT.STATUS_META = {
@@ -2174,6 +2194,12 @@ LT.UPGRADE_TYPES = [
 ];
 LT.UPGRADE_META = LT.UPGRADE_TYPES.reduce(function (m, u) { m[u.key] = u; return m; }, {});
 LT.upgradeMeta = function (key) { return LT.UPGRADE_META[key] || null; };
+
+/* 업그레이드 대상 여부 — `폐기` 상태 레이저는 업그레이드할 일이 없으므로 대상에서 제외합니다.
+   상태를 폐기에서 다른 상태로 되돌리면 별도 저장값 없이 곧바로 다시 대상이 됩니다. */
+LT.isUpgradeTarget = function (laser) {
+  return !!laser && laser.status !== '폐기';
+};
 
 /* 레이저 1대의 업그레이드 상태 — 저장값이 없으면 미완료로 봅니다. */
 LT.upgradeState = function (laser, key) {
@@ -3161,6 +3187,14 @@ LT.store = {
     const laser = this.laserById(id);
     if (!meta) return { ok: false, message: '알 수 없는 업그레이드 항목입니다.' };
     if (!laser) return { ok: false, message: '대상 레이저를 찾을 수 없습니다.' };
+    /* 폐기 장비는 업그레이드 대상이 아닙니다 — 화면·코드 어느 쪽에서 호출해도 저장값을 바꾸지 않습니다. */
+    if (!LT.isUpgradeTarget(laser)) {
+      return {
+        ok: false, excluded: true, laser: laser, state: LT.upgradeState(laser, key),
+        message: 'NO.' + String(laser.no).padStart(3, '0') + ' ' + laser.serial +
+          ' 는 폐기 장비라 업그레이드 대상이 아닙니다. 상태를 복구하면 다시 대상에 포함됩니다.'
+      };
+    }
     const prev = LT.upgradeState(laser, key);
     const next = !!done;
     if (prev.done === next) return { ok: true, unchanged: true, laser: laser, state: prev };
@@ -3182,15 +3216,20 @@ LT.store = {
     return { ok: true, laser: laser, state: laser.upgrades[key], at: at, prev: prev };
   },
 
-  /* 하위 메뉴(항목)별 진행 요약 — 삭제되지 않은 전체 레이저가 대상입니다. */
+  /* 하위 메뉴(항목)별 진행 요약 — 삭제되지 않은 레이저 중 `폐기`를 뺀 나머지가 대상입니다.
+     폐기 장비는 대상·완료 어느 쪽에도 세지 않고 excluded 로 따로 알려 줍니다. */
   upgradeSummary(key) {
     const list = this.db.lasers;
     let done = 0;
-    list.forEach(function (l) { if (LT.upgradeState(l, key).done) done++; });
-    const total = list.length;
+    let excluded = 0;
+    list.forEach(function (l) {
+      if (!LT.isUpgradeTarget(l)) { excluded++; return; }
+      if (LT.upgradeState(l, key).done) done++;
+    });
+    const total = list.length - excluded;
     const pending = total - done;
     const percent = total ? Math.round((done / total) * 1000) / 10 : 0;
-    return { total: total, done: done, pending: pending, percent: percent };
+    return { total: total, done: done, pending: pending, percent: percent, excluded: excluded, all: list.length };
   },
 
   statusCounts() {
@@ -4142,16 +4181,19 @@ LT.historyCategory = function (h) {
   }
 
   /* ======================================================================
-     업그레이드 이력 (3.0.5) — 하위 메뉴별 체크 관리
+     업그레이드 이력 (3.0.6) — 하위 메뉴별 체크 관리
+     `폐기` 상태 레이저는 업그레이드 대상에서 빠집니다(비활성 표시).
      ====================================================================== */
   const UPG_ALL = '전체';
   const UPG_FILTERS = ['전체', '완료', '미완료'];
 
   function upgFiltered() {
     const key = state.upgType;
+    const isTarget = (l) => LT.isUpgradeTarget(l);
     let arr = LT.store.lasers.slice();
-    if (state.upgFilter === '완료') arr = arr.filter((l) => LT.upgradeState(l, key).done);
-    else if (state.upgFilter === '미완료') arr = arr.filter((l) => !LT.upgradeState(l, key).done);
+    /* 완료·미완료 필터는 실제 업그레이드 대상만 보여 줍니다 — 폐기 장비는 어느 쪽에도 나오지 않습니다. */
+    if (state.upgFilter === '완료') arr = arr.filter((l) => isTarget(l) && LT.upgradeState(l, key).done);
+    else if (state.upgFilter === '미완료') arr = arr.filter((l) => isTarget(l) && !LT.upgradeState(l, key).done);
 
     const qq = state.upgSearch.trim().toLowerCase();
     if (qq) {
@@ -4166,7 +4208,7 @@ LT.historyCategory = function (h) {
 
     const byNo = (a, b) => (Number(a.no) || 0) - (Number(b.no) || 0);
     const doneAt = (l) => LT.upgradeState(l, key).at || '';
-    const out = arr.slice();
+    const out = arr.filter(isTarget);
     switch (state.upgSort) {
       case 'noDesc': out.sort((a, b) => byNo(b, a)); break;
       case 'undoneFirst':
@@ -4186,6 +4228,12 @@ LT.historyCategory = function (h) {
         });
         break;
       default: out.sort(byNo);
+    }
+    /* `전체` 필터에서는 폐기 장비를 정렬 결과와 상관없이 목록 맨 아래에 비활성으로 모아 둡니다. */
+    if (state.upgFilter === UPG_ALL) {
+      const off = arr.filter((l) => !isTarget(l));
+      off.sort(byNo);
+      return out.concat(off);
     }
     return out;
   }
@@ -4214,7 +4262,10 @@ LT.historyCategory = function (h) {
       summaryBox.innerHTML =
         '<div class="upg-stat">' +
           '<span class="upg-stat-lbl">' + esc(meta.name) + ' 전체 대상</span>' +
-          '<span class="upg-stat-val">' + sum.total + '<small>대</small></span></div>' +
+          '<span class="upg-stat-val">' + sum.total + '<small>대</small></span>' +
+          (sum.excluded
+            ? '<span class="upg-stat-note">폐기 ' + sum.excluded + '대 제외</span>'
+            : '') + '</div>' +
         '<div class="upg-stat is-done">' +
           '<span class="upg-stat-lbl">업그레이드 완료</span>' +
           '<span class="upg-stat-val">' + sum.done + '<small>대</small></span></div>' +
@@ -4229,7 +4280,7 @@ LT.historyCategory = function (h) {
 
     const segBox = q('upgradeFilterSeg');
     if (segBox) {
-      const counts = { '전체': sum.total, '완료': sum.done, '미완료': sum.pending };
+      const counts = { '전체': sum.all, '완료': sum.done, '미완료': sum.pending };
       const html = UPG_FILTERS.map((f) =>
         '<button class="seg' + (state.upgFilter === f ? ' active' : '') + '" type="button" role="tab" data-upg-filter="' + f + '">' +
           f + '<span class="seg-count">' + counts[f] + '</span></button>'
@@ -4247,8 +4298,10 @@ LT.historyCategory = function (h) {
     const rows = upgFiltered();
     const countBox = q('upgradeCountText');
     if (countBox) {
-      countBox.innerHTML = '전체 <b>' + sum.total + '</b>대' +
-        (rows.length !== sum.total ? ' · 조건에 맞는 <b>' + rows.length + '</b>대' : '') +
+      const activeRows = rows.filter((l) => LT.isUpgradeTarget(l)).length;
+      countBox.innerHTML = '업그레이드 대상 <b>' + sum.total + '</b>대' +
+        (sum.excluded ? ' <span class="dim">(폐기 ' + sum.excluded + '대 제외)</span>' : '') +
+        (activeRows !== sum.total ? ' · 조건에 맞는 <b>' + activeRows + '</b>대' : '') +
         ' · ' + esc(meta.name) + ' 완료 <b>' + sum.done + '</b>대';
     }
     const noteBox = q('upgradeMetaNote');
@@ -4269,6 +4322,26 @@ LT.historyCategory = function (h) {
     listBox.innerHTML = rows.map((l) => {
       const st = LT.upgradeState(l, state.upgType);
       const when = st.at ? LT.fmtDateTime(st.at) : '';
+      const target = LT.isUpgradeTarget(l);
+      /* 폐기 장비 — 체크를 막고(disabled) 배지 자리에 '폐기 · 대상 제외'를 표시합니다. */
+      if (!target) {
+        return '<li class="upg-row is-excluded">' +
+          '<label class="upg-check is-off" title="폐기 장비 — 업그레이드 대상에서 제외됩니다">' +
+            '<input type="checkbox" data-upg-toggle="' + l.id + '" disabled' +
+              ' aria-label="' + esc('NO.' + String(l.no).padStart(3, '0') + ' ' + meta.name + ' 업그레이드 대상 제외 (폐기)') + '">' +
+            '<span class="upg-box" aria-hidden="true">' +
+              '<svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.4 8.4 3 3 6.2-6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '</span>' +
+          '</label>' +
+          '<span class="upg-no">NO.' + String(l.no).padStart(3, '0') + '</span>' +
+          '<div class="upg-main" data-open="' + l.id + '">' +
+            '<span class="upg-serial">' + esc(l.serial) + '</span>' +
+            '<span class="upg-sub">' + esc(l.location || '위치 미지정') + ' · ' + esc(LT.detailLabel(l)) + '</span>' +
+          '</div>' +
+          '<span class="upg-when"><span class="dim">—</span></span>' +
+          '<span class="upg-state excluded">폐기 · 대상 제외</span>' +
+        '</li>';
+      }
       return '<li class="upg-row' + (st.done ? ' is-done' : '') + '">' +
         '<label class="upg-check" title="' + (st.done
           ? '완료 (' + esc(when) + ') · 다시 누르면 미완료로 되돌립니다'
@@ -4869,9 +4942,24 @@ LT.historyCategory = function (h) {
       '" type="button" role="tab" data-dtab="' + key + '" aria-selected="' + (state.drawerTab === key) + '">' +
       label + (count == null ? '' : ' <span class="d-tab-n">' + count + '</span>') + '</button>';
 
-    /* 업그레이드(체크리스트) — 하위 메뉴와 같은 저장값을 써서 어느 쪽에서 체크해도 동기화됩니다. */
+    /* 업그레이드(체크리스트) — 하위 메뉴와 같은 저장값을 써서 어느 쪽에서 체크해도 동기화됩니다.
+       폐기 장비는 업그레이드 대상이 아니므로 체크를 막고 '대상 제외 (폐기)'로 표시합니다. */
+    const upgTarget = LT.isUpgradeTarget(laser);
     const upgRows = LT.UPGRADE_TYPES.map((ut) => {
       const st = LT.upgradeState(laser, ut.key);
+      if (!upgTarget) {
+        return '<div class="d-upg-row is-excluded">' +
+          '<label class="upg-check is-off" title="폐기 장비 — 업그레이드 대상에서 제외됩니다">' +
+            '<input type="checkbox" data-upg-toggle="' + laser.id + '" data-upg-key="' + ut.key + '" disabled' +
+              ' aria-label="' + esc(ut.name + ' 업그레이드 대상 제외 (폐기)') + '">' +
+            '<span class="upg-box" aria-hidden="true">' +
+              '<svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.4 8.4 3 3 6.2-6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '</span>' +
+          '</label>' +
+          '<span class="d-upg-name">' + esc(ut.name) + ' 업그레이드</span>' +
+          '<span class="d-upg-when excluded">대상 제외 (폐기)</span>' +
+        '</div>';
+      }
       return '<div class="d-upg-row">' +
         '<label class="upg-check" title="' + esc(st.done ? '다시 누르면 미완료로 되돌립니다' : ut.name + ' 업그레이드 완료로 체크') + '">' +
           '<input type="checkbox" data-upg-toggle="' + laser.id + '" data-upg-key="' + ut.key + '"' + (st.done ? ' checked' : '') +
@@ -4981,7 +5069,7 @@ LT.historyCategory = function (h) {
 
         '<section class="d-section">' +
           '<div class="d-section-head"><h3 class="d-section-title">업그레이드</h3>' +
-            '<span class="panel-note">체크 즉시 저장 · 이력 자동 기록</span></div>' +
+            '<span class="panel-note">' + (upgTarget ? '체크 즉시 저장 · 이력 자동 기록' : '폐기 장비 · 대상 제외') + '</span></div>' +
           '<div class="d-upg-list">' + upgRows + '</div>' +
         '</section>' +
 
@@ -5524,6 +5612,7 @@ LT.historyCategory = function (h) {
         return;
       }
       if (t.dataset && t.dataset.upgToggle) {
+        if (t.disabled) return;
         const id = t.dataset.upgToggle;
         const key = t.dataset.upgKey || state.upgType;
         const res = LT.store.setUpgrade(id, key, t.checked);
