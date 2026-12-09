@@ -1,4 +1,4 @@
-# LASER TRACKER · 레이저 제작 이력 및 자산관리 시스템 (3.0.6 · 폐기 장비 업그레이드 대상 제외)
+# LASER TRACKER · 레이저 제작 이력 및 자산관리 시스템 (3.0.7 · 덤퍼 완료일·장소 입력 · 엑셀 Dumper 열 · 상태↔출하·회수 연동)
 
 Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이력 관리 웹앱.
 단일 HTML 파일로 동작하며, SheetJS가 내장되어 인터넷 없이도 엑셀(.xlsx) 내보내기가 가능합니다.
@@ -9,17 +9,35 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 |---|---|
 | **영구 라이브 URL (GitHub Pages)** | **https://phindol00.github.io/laser-tracker/** |
 | GitHub 저장소 | https://github.com/phindol00/laser-tracker (public, main 루트) |
-| 최종 배포 | 2026-12-09 10:01 KST · commit `d4db83b` · index.html md5 `2611f156…` (3.0.6 폐기 장비 업그레이드 대상 제외) |
-| 파일 크기 | 1,251,281 bytes (약 1.25MB · SheetJS 내장) |
+| 최종 배포 | 2026-12-09 12:25 KST · commit `a97afd4` · index.html md5 `9bb64dbe…` (3.0.7 덤퍼 완료일·장소 입력 · 엑셀 Dumper 열 · 상태↔출하·회수 연동) |
+| 파일 크기 | 1,275,118 bytes (약 1.28MB · SheetJS 내장) |
 | 검증용 미리보기 | https://phindol00.github.io/laser-tracker/desktop-preview.html (1440×900) · **/mobile-preview.html** (390×844) |
-| 임시 라이브 URL (ship.page) | https://mighty-neon-4j9ij.ship.place/ |
-| 만료 (UTC) | 2026-12-10 (7일) |
+| 임시 라이브 URL (ship.page) | — (3.0.7은 GitHub Pages로만 배포) |
 
 > **GitHub Pages가 영구 주소입니다.** 재배포는 `/workspace/laser_tracker.html`을 `laser_tracker_pages/index.html`로 갱신한 뒤
 > 커밋·푸시하면 됩니다(`bash /workspace/deploy_laser_tracker_pages.sh`도 사용 가능).
 > `desktop-preview.html` · `mobile-preview.html`은 `index.html`을 1440×900 · 390×844 크기로 감싼 검증용 셸입니다.
 > 데이터는 도메인별 `localStorage`에 저장되므로, ship.page 임시 주소에서 작업한 기록은 Pages 주소와 공유되지 않습니다.
 > 계속 쓸 때는 **설정 → JSON 백업**으로 옮기세요.
+
+## 3.0.7 · 덤퍼 완료일·장소 입력/수정 · 엑셀 Dumper 열 · 상태↔출하·회수 연동 — 2026-12-09
+
+요청: "덤퍼 업그레이드 체크할 때 날짜·장소 입력(및 완료 항목 수정) / 엑셀 기본 정보 시트에 Dumper 열 추가 / 상태 변경 ↔ 출하·회수일 연동".
+
+1. **덤퍼 업그레이드 완료 입력·수정**
+   - 목록(`업그레이드 이력 > Dumper`)이나 상세 드로어에서 미완료 항목을 체크하면 곧바로 저장하지 않고 **완료일(기본 오늘)** 과 **장소 / 메모(선택, 최근 장소 칩 `asek 고객사`·`SJ 고객사`·`EO 1층` 제공)** 를 받는 모달이 열립니다.
+   - 이미 완료된 항목에는 작은 **수정** 버튼이 붙어 완료일·장소를 나중에 고칠 수 있고, 수정 내역은 `Dumper 완료 정보` 이력(변경 전 → 변경 후)으로 남습니다.
+   - 저장 형식은 기존 `upgrades.dumper = { done, at, actor, memo }` 그대로라 **JSON 백업/복원·상세 전체 이력 타임라인과 호환**됩니다. `setUpgrade(id, key, done, memo, date)` 로 확장했고 기존 3·4인자 호출도 그대로 동작합니다.
+   - 체크 취소(미완료로 되돌림)는 예전처럼 즉시 처리되고, 모달에서 취소하면 체크 표시도 원래대로 돌아갑니다.
+2. **엑셀 `기본 정보` 시트 19열**
+   - 기존 16열 뒤에 `Dumper 업그레이드`(완료 / 미완료 / 대상 제외(폐기)) · `Dumper 완료일` · `Dumper 장소·메모` 3열을 추가했습니다. 열 너비 15 / 13 / 22, 자동 필터 `A1:S86`, 기존 16열 위치와 서식은 그대로입니다(전체·상태별·검색·선택 내보내기 모두 동일).
+3. **상태 변경 ↔ 출하·회수일 연동** (상세 드로어의 상태 버튼)
+   - `출하`로 바꿀 때: **고객사(현재위치) · 출하일(기본 오늘) · 차수(1차/2차)** 를 확인하는 모달. 1차가 비어 있으면 1차, 1차 출하·회수가 끝났으면 2차를 제안하며, 2차 회수일이 새 출하일보다 빠르면 기간이 뒤집히지 않도록 비웁니다(이력에 기록).
+   - `출하`에서 다른 상태로 바꿀 때: **회수일(기본 오늘) · 현재위치(기본 `레이저팀`)** 를 확인하는 모달. 진행 중인 기간(출하일만 있고 회수일이 없음)을 자동으로 골라 넣고, 1·2차가 모두 회수 전이면 차수를 고를 수 있습니다.
+   - 날짜를 비우거나 **날짜 없이 저장**을 누르면 상태(와 위치)만 바뀝니다. 저장은 기존 `updateLaser` 를 그대로 써서 상태·위치·출하/회수일·사용시간·이력이 한 번에 기록됩니다.
+   - 위치 현황 맵 드래그는 기존 동작 그대로입니다(상태·위치만 이동, 날짜는 건드리지 않음). `폐기` 사용시간 정지 여부와 본사 복귀 시 현재위치 텍스트 유지(미결 2건)도 바꾸지 않았습니다.
+
+검증: `tests/v307_test.py` 신규 140개 + 기존 5개 테스트 356개 = **496 PASS**. 라이브 HTTP 200 · v3.0.7 · 콘솔 오류 0건 · 엑셀 85행×19열 실파일 확인(openpyxl) · 1440/390 가로 오버플로 없음. 스크린샷 `screenshots/v3.0.7/`.
 
 ## 3.0.6 · 업그레이드 이력에서 폐기 장비 대상 제외 — 2026-12-09
 
@@ -386,7 +404,9 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
   src/js/04-app.js                         부트스트랩 + 오류 수집(window.__ltErrors)
   vendor/xlsx.full.min.js                  SheetJS 0.20.3
   build.py                                 빌드(+`--deploy` 시 ship.page 업로드)
+  tests/v307_test.py                       3.0.7 덤퍼 완료일·장소/수정 · 엑셀 Dumper 열 · 상태↔출하·회수 검증
   tests/upgrade_dumper_test.py             3.0.4 업그레이드 이력·Dumper 검증 (quickjs)
+  screenshots/v3.0.7/                      3.0.7 검증 스크린샷(1440 · 390)
   screenshots/v3.0.4/                      3.0.4 업그레이드 이력 검증 스크린샷
   screenshots/v3.0.1/                      3.0.1 상태 8종 검증 스크린샷
 ```
@@ -397,4 +417,4 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 
 - 첫 실행 시 **ESL100 85대 실물 관리대장**이 자동 생성되며 `#1`~`#85`도 함께 부여됩니다.
 - 처음 상태로 되돌리려면 `설정 → 초기화`.
-- 엑셀·백업 파일은 브라우저 다운로드 폴더에 저장됩니다. (엑셀에는 식별 번호를 넣지 않아 기존 16열 구성을 유지했습니다.)
+- 엑셀·백업 파일은 브라우저 다운로드 폴더에 저장됩니다. (엑셀에는 식별 번호를 넣지 않고, 기본 정보는 기존 16열 + Dumper 현황 3열 = 19열입니다.)
