@@ -1452,7 +1452,7 @@ select.input {
 }
 
 /* ==========================================================================
-   3.0.6 · 업그레이드 이력 — 폐기 장비 대상 제외 (Dumper 실적 · 완료 메모는 3.0.5)
+   3.0.4 ~ 3.0.7 · 업그레이드 이력 — Dumper 체크 · 완료일·장소 입력/수정 · 폐기 대상 제외
    ========================================================================== */
 .subtabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .subtab {
@@ -1532,6 +1532,31 @@ select.input {
 }
 .upg-state.done { background: rgba(47, 125, 107, .11); color: #2F7D6B; }
 .upg-state.excluded { background: rgba(154, 107, 107, .10); color: #9A6B6B; font-weight: 560; font-size: 10.5px; }
+/* 상태 배지 + 수정 버튼 (v3.0.7) */
+.upg-end { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.upg-edit {
+  border: 0; background: none; padding: 0; cursor: pointer;
+  font-size: 10.5px; font-weight: 560; color: var(--ink-3);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.upg-edit:hover { color: var(--accent); }
+
+/* ---- 완료 입력 모달 (완료일 · 장소/메모) ---- */
+.upg-opt { font-size: 10px; font-weight: 520; color: var(--ink-3); margin-left: 3px; }
+.upg-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.upg-chip {
+  border: 1px solid var(--line); background: var(--card-soft); color: var(--ink-2);
+  font-size: 11px; padding: 4px 10px; border-radius: var(--r-pill); cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+.upg-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---- 상태 변경 모달의 사용시간 미리보기 ---- */
+.sc-preview {
+  margin-top: 12px; padding: 9px 12px; border-radius: 10px;
+  background: var(--card-soft); font-size: 11.5px; color: var(--ink-2);
+  font-variant-numeric: tabular-nums; line-height: 1.5;
+}
 
 /* ---- 폐기 장비: 업그레이드 대상 제외 (비활성) ---- */
 .upg-row.is-excluded { background: rgba(20, 24, 33, .018); }
@@ -1579,6 +1604,12 @@ select.input {
 }
 .d-upg-name { font-size: 12.5px; font-weight: 560; }
 .d-upg-when { margin-left: auto; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.d-upg-edit {
+  border: 0; background: none; padding: 0 0 0 2px; cursor: pointer;
+  font-size: 10.5px; font-weight: 560; color: var(--ink-3);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.d-upg-edit:hover { color: var(--accent); }
 
 @media (max-width: 900px) {
   .upg-summary { grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 16px; }
@@ -1602,6 +1633,7 @@ select.input {
   .upg-main { grid-area: main; }
   .upg-when { grid-area: when; align-items: flex-start; text-align: left; font-size: 11px; color: var(--ink-3); }
   .upg-state { grid-area: state; justify-self: end; padding: 3px 9px; }
+  .upg-end { grid-area: state; justify-self: end; }
   .upg-foot { padding: 10px 14px 12px; }
   .subtab { padding: 8px 13px; font-size: 12.5px; }
 }
@@ -1926,7 +1958,7 @@ select.input {
       </div>
       <ul class="upg-list" id="upgradeList"></ul>
       <div class="upg-foot">
-        <p class="foot-note">체크는 누르는 즉시 저장되며, 새로고침하거나 앱을 다시 열어도 유지됩니다. 폐기 장비는 대상에서 제외되어 체크할 수 없습니다. 시리얼을 누르면 해당 레이저 상세와 전체 이력을 볼 수 있습니다.</p>
+        <p class="foot-note">체크하면 완료일(기본 오늘)과 장소·메모를 입력하는 창이 열리고, 저장 즉시 이력에 남습니다. 완료된 항목은 옆의 수정으로 완료일·장소를 나중에 고칠 수 있습니다. 폐기 장비는 대상에서 제외되어 체크할 수 없습니다. 시리얼을 누르면 해당 레이저 상세와 전체 이력을 볼 수 있습니다.</p>
       </div>
     </section>
   </section>
@@ -1971,7 +2003,7 @@ select.input {
       <div class="guide-grid">
         <div class="guide-item">
           <h3>기본 정보 시트</h3>
-          <p>NO., Serial, 상태(상세 표기), 상태 분류, 현재위치, 담당자, 사용시간(h), 1차 출하일·회수일, 2차 출하일·회수일, 최초 제작일, 등록일, 메모까지 16열을 컬럼 너비와 필터가 정돈된 표로 출력합니다. 사용시간은 1차 + 2차 출하·회수 날짜로 자동 산출되며, 마지막 ‘사용시간 산출’ 열에 계산 근거(1차·2차 일수, 회수 확정 / 출하~오늘 자동 / 직접 입력)가 함께 기록됩니다.</p>
+          <p>NO., Serial, 상태(상세 표기), 상태 분류, 현재위치, 담당자, 사용시간(h), 1차 출하일·회수일, 2차 출하일·회수일, 최초 제작일, 등록일, 메모까지 16열에, Dumper 업그레이드 현황 3열(Dumper 업그레이드 · Dumper 완료일 · Dumper 장소·메모)을 더해 19열을 컬럼 너비와 필터가 정돈된 표로 출력합니다. Dumper 열은 완료 / 미완료 / 대상 제외(폐기)로 표기되고, 사용시간은 1차 + 2차 출하·회수 날짜로 자동 산출되며, 마지막 ‘사용시간 산출’ 열에 계산 근거(1차·2차 일수, 회수 확정 / 출하~오늘 자동 / 직접 입력)가 함께 기록됩니다.</p>
         </div>
         <div class="guide-item">
           <h3>레이저 변경 이력 시트</h3>
@@ -2080,7 +2112,7 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>3.0.6 · Phase 09 · 업그레이드 대상에서 폐기 장비 제외</dd></div>
+          <div><dt>버전</dt><dd>3.0.7 · Phase 10 · 덤퍼 완료일·장소 입력 · 엑셀 Dumper 열 · 상태↔출하·회수 연동</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
           <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 설정</dd></div>
@@ -2140,7 +2172,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.0.6';
+LT.APP_VERSION = '3.0.7';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
 
 LT.STATUS_META = {
@@ -2212,7 +2244,7 @@ LT.upgradeState = function (laser, key) {
     memo: (raw && raw.done && raw.memo) ? String(raw.memo) : ''
   };
 };
-/* 저장값 정리 — 아는 항목만 남기고 done/at/actor 를 문자열·불리언으로 맞춥니다. */
+/* 저장값 정리 — 아는 항목만 남기고 done/at/actor/memo 를 문자열·불리언으로 맞춥니다. */
 LT.normalizeUpgrades = function (raw) {
   const out = {};
   if (!raw || typeof raw !== 'object') return out;
@@ -2222,10 +2254,30 @@ LT.normalizeUpgrades = function (raw) {
     if (v.done) {
       out[u.key] = { done: true, at: String(v.at || ''), actor: String(v.actor || ''), memo: String(v.memo || '') };
     } else {
-      out[u.key] = { done: false, at: '', actor: '' };
+      out[u.key] = { done: false, at: '', actor: '', memo: '' };
     }
   });
   return out;
+};
+
+/* 업그레이드 완료 시각(ISO) → 완료일(YYYY-MM-DD, KST)
+   화면의 완료일 입력칸을 채우고, 엑셀 '완료일' 열에도 같은 값을 씁니다. */
+LT.upgradeDateOf = function (at) {
+  if (!at) return '';
+  const d = new Date(at);
+  if (isNaN(d.getTime())) return LT.fmtDate(at);
+  const kst = new Date(d.getTime() + 9 * 3600 * 1000);
+  return kst.getUTCFullYear() + '-' + LT.pad(kst.getUTCMonth() + 1) + '-' + LT.pad(kst.getUTCDate());
+};
+/* 완료일 입력값 → 저장 시각(ISO)
+   · 오늘      : 지금 시각 (방금 체크한 기록으로 남김)
+   · 지난 날짜 : 그날 10:00 KST (실적을 나중에 입력해도 타임라인 위치가 맞도록)
+   · 빈 값     : 지금 시각 (기존 동작과 동일) */
+LT.upgradeAtIso = function (date) {
+  const d = LT.normDate(date);
+  if (!d) return new Date().toISOString();
+  if (d === LT.todayKST()) return new Date().toISOString();
+  return LT.atKST(d, '10:00') || new Date().toISOString();
 };
 
 /* ---------------- 위치 현황(LOCATION MAP) 공간 구조 ---------------- */
@@ -2425,6 +2477,55 @@ LT.usageBreakdown = function (info) {
 };
 LT.usageHours = function (laser) { return LT.usageInfo(laser).hours; };
 
+/* ------------- 상태 변경 ↔ 출하·회수일 연동 (v3.0.7) -------------
+   상태를 바꿀 때 출하일·회수일을 함께 남기도록, 어느 기간(1차/2차)에 넣을지와
+   저장 patch 를 만듭니다. 화면(입력 모달)과 저장이 같은 규칙을 쓰도록 데이터 계층에 둡니다.
+   · 출하로 바꿀 때   : 1차가 비어 있으면 1차, 1차 출하·회수가 끝났으면 2차
+   · 비출하로 바꿀 때 : 진행 중인 기간(출하일만 있고 회수일이 없음)에 회수일을 넣음
+   날짜를 비우면 상태(와 현재위치)만 바뀝니다 — 지금까지의 동작과 같습니다. */
+LT.shipSlotFor = function (laser) {
+  if (!laser) return 1;
+  if (!LT.normDate(laser.shipDate)) return 1;
+  if (!LT.normDate(laser.returnDate)) return 1;   /* 1차 진행 중 → 1차 출하일 확인 */
+  return 2;
+};
+LT.returnSlotFor = function (laser) {
+  if (!laser) return 0;
+  /* 두 기간이 모두 진행 중이면 가장 최근(2차)을 회수 대상으로 봅니다. */
+  if (LT.normDate(laser.shipDate2) && !LT.normDate(laser.returnDate2)) return 2;
+  if (LT.normDate(laser.shipDate) && !LT.normDate(laser.returnDate)) return 1;
+  return 0;
+};
+LT.statusChangePatch = function (laser, next, input) {
+  input = input || {};
+  const patch = { status: next };
+  const loc = input.location == null ? '' : String(input.location).trim();
+  if (loc) patch.location = loc;
+  /* 상세 표기(가공평가 등)의 분류가 새 상태와 다르면 지웁니다 — 기존 동작 유지 */
+  if (laser && laser.detailStatus && LT.statusOf(laser.detailStatus) !== next) patch.detailStatus = '';
+  const date = LT.normDate(input.date);
+  if (!date) return patch;
+
+  if (next === '출하') {
+    const slot = Number(input.slot) === 2 ? 2 : (Number(input.slot) === 1 ? 1 : LT.shipSlotFor(laser));
+    if (slot === 2) {
+      patch.shipDate2 = date;
+      /* 2차 회수일이 새 출하일보다 빠르면 기간이 뒤집히므로 비웁니다(이력에 남음). */
+      if (LT.normDate(laser && laser.returnDate2) && LT.normDate(laser.returnDate2) < date) patch.returnDate2 = '';
+    } else {
+      patch.shipDate = date;
+      if (LT.normDate(laser && laser.returnDate) && LT.normDate(laser.returnDate) < date) patch.returnDate = '';
+    }
+    return patch;
+  }
+
+  let slot = Number(input.slot);
+  if (slot !== 1 && slot !== 2) slot = LT.returnSlotFor(laser);
+  if (slot === 2) patch.returnDate2 = date;
+  else if (slot === 1) patch.returnDate = date;
+  return patch;
+};
+
 LT.relTime = function (iso) {
   const d = new Date(iso);
   if (isNaN(d)) return LT.fmtDate(iso);
@@ -2460,6 +2561,14 @@ LT.isoAt = function (dateStr, time) {
   const now = new Date();
   if (isNaN(dt.getTime())) return now.toISOString();
   return (dt.getTime() > now.getTime() ? now : dt).toISOString();
+};
+/* 날짜+시각을 KST 로 그대로 해석한 ISO — 미래 시각도 자르지 않습니다(업그레이드 완료일 입력용). */
+LT.atKST = function (dateStr, time) {
+  const d = LT.normDate(dateStr);
+  if (!d) return '';
+  const t = /^\d{2}:\d{2}$/.test(time || '') ? time : '10:00';
+  const dt = new Date(d + 'T' + t + ':00+09:00');
+  return isNaN(dt.getTime()) ? '' : dt.toISOString();
 };
 LT.particle = function (word, withBatchim, withoutBatchim) {
   const w = String(word == null ? '' : word).trim();
@@ -3182,7 +3291,9 @@ LT.store = {
     return LT.upgradeState(laser, key);
   },
 
-  setUpgrade(id, key, done, memo) {
+  /* 체크(완료) — 완료일(date, 'YYYY-MM-DD')과 장소·메모(memo)를 함께 저장할 수 있습니다.
+     date 를 비우면 지금 시각으로 저장합니다(기존 호출 방식과 호환). */
+  setUpgrade(id, key, done, memo, date) {
     const meta = LT.UPGRADE_META[key];
     const laser = this.laserById(id);
     if (!meta) return { ok: false, message: '알 수 없는 업그레이드 항목입니다.' };
@@ -3199,21 +3310,82 @@ LT.store = {
     const next = !!done;
     if (prev.done === next) return { ok: true, unchanged: true, laser: laser, state: prev };
 
-    const at = new Date().toISOString();
+    const place = String(memo || '').trim();
+    const day = LT.normDate(date);
+    const at = next ? LT.upgradeAtIso(day) : '';
     laser.upgrades = LT.normalizeUpgrades(laser.upgrades);
     laser.upgrades[key] = next
-      ? { done: true, at: at, actor: this.db.settings.operator || '관리자', memo: String(memo || '').trim() }
+      ? { done: true, at: at, actor: this.db.settings.operator || '관리자', memo: place }
       : { done: false, at: '', actor: '', memo: '' };
 
-    this.pushHistory(laser, {
+    const entry = {
       type: meta.historyType,
       field: meta.name + ' 업그레이드',
       from: prev.done ? '완료' : '미완료',
       to: next ? '완료' : '미완료',
-      note: next ? meta.name + ' 업그레이드 완료' : meta.name + ' 업그레이드 완료 취소 (미완료로 되돌림)'
-    });
+      note: next
+        ? meta.name + ' 업그레이드 완료' +
+          (day ? ' · 완료일 ' + day : '') +
+          (place ? ' · ' + place : '')
+        : meta.name + ' 업그레이드 완료 취소 (미완료로 되돌림)'
+    };
+    /* 완료는 입력한 완료일에, 해제는 지금 시각으로 이력에 남깁니다. */
+    if (next) entry.at = at;
+    this.pushHistory(laser, entry);
     this.persist('upgrade');
     return { ok: true, laser: laser, state: laser.upgrades[key], at: at, prev: prev };
+  },
+
+  /* 이미 완료한 항목의 완료일·장소 메모를 나중에 고칩니다.
+     저장 형식(upgrades[key] = {done, at, actor, memo})은 그대로라 JSON 백업·복원과 호환됩니다. */
+  updateUpgrade(id, key, opts) {
+    opts = opts || {};
+    const meta = LT.UPGRADE_META[key];
+    const laser = this.laserById(id);
+    if (!meta) return { ok: false, message: '알 수 없는 업그레이드 항목입니다.' };
+    if (!laser) return { ok: false, message: '대상 레이저를 찾을 수 없습니다.' };
+    const prev = LT.upgradeState(laser, key);
+    if (!LT.isUpgradeTarget(laser)) {
+      return {
+        ok: false, excluded: true, laser: laser, state: prev,
+        message: 'NO.' + String(laser.no).padStart(3, '0') + ' 는 폐기 장비라 업그레이드 정보를 수정할 수 없습니다.'
+      };
+    }
+    if (!prev.done) {
+      return { ok: false, message: meta.name + ' 업그레이드가 완료되지 않아 수정할 내용이 없습니다. 먼저 완료로 체크해 주세요.' };
+    }
+
+    const prevDay = LT.upgradeDateOf(prev.at);
+    let day = prevDay;
+    if (opts.date != null) {
+      day = LT.normDate(opts.date);
+      if (!day) return { ok: false, message: '완료일을 YYYY-MM-DD 형식으로 입력해 주세요.' };
+    }
+    const place = opts.memo != null ? String(opts.memo).trim() : prev.memo;
+    const at = day && day !== prevDay ? LT.upgradeAtIso(day) : (prev.at || LT.upgradeAtIso(day));
+
+    if (day === prevDay && place === prev.memo && at === prev.at) {
+      return { ok: true, unchanged: true, laser: laser, state: prev };
+    }
+
+    laser.upgrades = LT.normalizeUpgrades(laser.upgrades);
+    laser.upgrades[key] = {
+      done: true, at: at,
+      actor: this.db.settings.operator || '관리자',
+      memo: place
+    };
+
+    this.pushHistory(laser, {
+      type: meta.historyType,
+      field: meta.name + ' 완료 정보',
+      from: [prevDay, prev.memo].filter(Boolean).join(' · '),
+      to: [day, place].filter(Boolean).join(' · '),
+      note: meta.name + ' 업그레이드 완료 정보 수정' +
+        (day !== prevDay ? ' · 완료일 ' + (prevDay || '없음') + ' → ' + day : '') +
+        (place !== prev.memo ? ' · 장소·메모 ' + (prev.memo || '없음') + ' → ' + (place || '없음') : '')
+    });
+    this.persist('upgrade');
+    return { ok: true, laser: laser, state: laser.upgrades[key], prev: prev, at: at };
   },
 
   /* 하위 메뉴(항목)별 진행 요약 — 삭제되지 않은 레이저 중 `폐기`를 뺀 나머지가 대상입니다.
@@ -3518,15 +3690,19 @@ LT.historyCategory = function (h) {
 (function () {
   const LT = window.LT;
 
+  /* 기본 정보 시트 — 기존 16열 뒤에 Dumper 업그레이드 현황 3열을 덧붙입니다.
+     (기존 열 위치를 그대로 두어 이미 쓰던 보고서·서식이 흔들리지 않게 합니다.) */
+  const DUMPER_HEADER = ['Dumper 업그레이드', 'Dumper 완료일', 'Dumper 장소·메모'];
   const BASE_HEADER = [
     'NO.', 'Serial', '모델', '상태', '상태 분류', '현재위치', '담당자', '사용시간(h)',
     '1차 출하일', '1차 회수일', '2차 출하일', '2차 회수일',
     '최초 제작일', '최초 등록일', '메모', '사용시간 산출'
-  ];
+  ].concat(DUMPER_HEADER);
   const BASE_COLS = [
     { wch: 6 }, { wch: 17 }, { wch: 12 }, { wch: 16 }, { wch: 9 }, { wch: 18 }, { wch: 11 },
     { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 },
-    { wch: 13 }, { wch: 13 }, { wch: 30 }, { wch: 34 }
+    { wch: 13 }, { wch: 13 }, { wch: 30 }, { wch: 34 },
+    { wch: 15 }, { wch: 13 }, { wch: 22 }
   ];
   const HIST_HEADER = ['NO.', 'Serial', '일시', '구분', '항목', '변경 전', '변경 후', '메모', '기록자'];
   const HIST_COLS = [
@@ -3550,10 +3726,19 @@ LT.historyCategory = function (h) {
     return parts.join(' + ') + ' · ' + basis;
   }
 
+  /* Dumper 업그레이드 현황 — 보고서에 그대로 쓰도록 완료/미완료/대상 제외(폐기)로 나눕니다. */
+  function dumperCells(l) {
+    if (!LT.isUpgradeTarget(l)) return ['대상 제외(폐기)', '', ''];
+    const st = LT.upgradeState(l, 'dumper');
+    if (!st.done) return ['미완료', '', ''];
+    return ['완료', LT.upgradeDateOf(st.at), st.memo || ''];
+  }
+
   function baseRows(lasers) {
     const rows = [BASE_HEADER.slice()];
     lasers.slice().sort((a, b) => a.no - b.no).forEach((l) => {
       const u = LT.usageInfo(l);
+      const dumper = dumperCells(l);
       rows.push([
         l.no,
         l.serial || '',
@@ -3571,7 +3756,7 @@ LT.historyCategory = function (h) {
         LT.fmtDate(l.createdAt),
         l.memo || '',
         usageNote(u)
-      ]);
+      ].concat(dumper));
     });
     return rows;
   }
@@ -3661,6 +3846,7 @@ LT.historyCategory = function (h) {
     buildWorkbook: buildWorkbook,
     download: download,
     BASE_HEADER: BASE_HEADER,
+    DUMPER_HEADER: DUMPER_HEADER,
     HIST_HEADER: HIST_HEADER
   };
 })();
@@ -4181,7 +4367,7 @@ LT.historyCategory = function (h) {
   }
 
   /* ======================================================================
-     업그레이드 이력 (3.0.6) — 하위 메뉴별 체크 관리
+     업그레이드 이력 (3.0.4 ~ 3.0.7) — 하위 메뉴별 체크 관리 · 완료일·장소 입력/수정
      `폐기` 상태 레이저는 업그레이드 대상에서 빠집니다(비활성 표시).
      ====================================================================== */
   const UPG_ALL = '전체';
@@ -4360,9 +4546,289 @@ LT.historyCategory = function (h) {
         '<span class="upg-when">' + (when
           ? esc(when) + (st.memo ? '<span class="upg-where">' + esc(st.memo) + '</span>' : '')
           : '<span class="dim">미체크</span>') + '</span>' +
-        '<span class="upg-state' + (st.done ? ' done' : '') + '">' + (st.done ? '완료' : '미완료') + '</span>' +
+        '<span class="upg-end">' +
+          '<span class="upg-state' + (st.done ? ' done' : '') + '">' + (st.done ? '완료' : '미완료') + '</span>' +
+          (st.done
+            ? '<button class="upg-edit" type="button" data-upg-edit="' + l.id + '" data-upg-key="' + esc(state.upgType) + '" ' +
+                'title="완료일·장소·메모 수정">수정</button>'
+            : '') +
+        '</span>' +
       '</li>';
     }).join('');
+  }
+
+  /* ======================================================================
+     업그레이드 완료 입력 · 수정 모달 (v3.0.7)
+     체크할 때 완료일과 장소·메모를 함께 남기고, 완료된 항목은 나중에 고칩니다.
+     저장은 LT.store.setUpgrade / LT.store.updateUpgrade 가 맡아 이력·백업과 그대로 이어집니다.
+     ====================================================================== */
+  function upgPlaceSuggestions() {
+    const seen = {};
+    const out = [];
+    const push = (v) => {
+      const s = String(v || '').trim();
+      if (!s || seen[s]) return;
+      seen[s] = true;
+      out.push(s);
+    };
+    /* 최근에 쓴 장소(시드 6대의 메모)를 먼저 제안합니다. */
+    ['asek 고객사', 'SJ 고객사', 'EO 1층'].forEach(push);
+    LT.store.lasers.forEach((l) => {
+      const st = LT.upgradeState(l, 'dumper');
+      if (st.done && st.memo) push(st.memo);
+    });
+    return out.slice(0, 6);
+  }
+
+  function openUpgradeModal(laser, key, mode) {
+    const meta = LT.upgradeMeta(key);
+    if (!laser || !meta) return null;
+    const st = LT.upgradeState(laser, key);
+    const isEdit = mode === 'edit';
+    if (isEdit && !st.done) return null;
+    const today = LT.todayKST();
+    const date = isEdit ? (LT.upgradeDateOf(st.at) || today) : today;
+    const memo = isEdit ? st.memo : '';
+    const no = 'NO.' + String(laser.no).padStart(3, '0');
+    const chips = upgPlaceSuggestions().map((p) =>
+      '<button class="upg-chip" type="button" data-upg-place="' + esc(p) + '">' + esc(p) + '</button>').join('');
+
+    const html = '<form id="upgForm" novalidate>' +
+      '<div class="modal-head">' +
+        '<h3 class="modal-title">' + esc(meta.name) + ' 업그레이드 ' + (isEdit ? '완료 정보 수정' : '완료') + '</h3>' +
+        '<p class="modal-sub">' + esc(no) + ' · ' + esc(laser.serial) + ' — ' +
+          (isEdit
+            ? '완료일과 장소·메모를 고치면 상세 이력에 수정 기록이 남습니다.'
+            : '완료일과 장소를 남기면 상세 이력에 함께 기록됩니다.') +
+        '</p>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<div class="form-field"><label class="form-label" for="upgDate">완료일</label>' +
+            '<input class="input" id="upgDate" type="date" value="' + esc(date) + '">' +
+            '<p class="form-hint" id="upgDateHint">기본값은 오늘입니다. 지난 작업은 실제 완료일로 남겨 주세요.</p></div>' +
+          '<div class="form-field"><label class="form-label" for="upgMemo">장소 / 메모 <span class="upg-opt">선택</span></label>' +
+            '<input class="input" id="upgMemo" type="text" maxlength="60" value="' + esc(memo) + '" placeholder="예: asek 고객사, EO 1층" autocomplete="off">' +
+            '<p class="form-hint">고객사·층·작업 내용을 적으면 목록·이력·엑셀에 그대로 표시됩니다.</p></div>' +
+        '</div>' +
+        (chips ? '<div class="upg-chips">' + chips + '</div>' : '') +
+      '</div>' +
+      '<div class="modal-foot">' +
+        '<button class="btn" type="button" data-close-modal>취소</button>' +
+        '<button class="btn btn-primary" type="submit">' + (isEdit ? '수정 저장' : '완료로 저장') + '</button>' +
+      '</div>' +
+    '</form>';
+
+    const card = modal.open(html);
+    const form = card.querySelector('#upgForm');
+    if (!form) return card;
+    const dateInput = card.querySelector('#upgDate');
+    const memoInput = card.querySelector('#upgMemo');
+    const hint = card.querySelector('#upgDateHint');
+
+    card.querySelectorAll('[data-upg-place]').forEach((b) => {
+      b.addEventListener('click', () => {
+        memoInput.value = b.getAttribute('data-upg-place') || '';
+        memoInput.focus();
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const day = LT.normDate(dateInput.value);
+      if (!day) {
+        hint.className = 'form-hint warn';
+        hint.textContent = '완료일을 입력해 주세요. (YYYY-MM-DD)';
+        dateInput.focus();
+        return;
+      }
+      const text = memoInput.value.trim();
+      const res = isEdit
+        ? LT.store.updateUpgrade(laser.id, key, { date: day, memo: text })
+        : LT.store.setUpgrade(laser.id, key, true, text, day);
+      if (!res || !res.ok) {
+        LT.toast((res && res.message) || '업그레이드 정보를 저장하지 못했습니다.', { type: 'danger' });
+        return;
+      }
+      modal.close();
+      flashSave();
+      renderAll();
+      const label = no + ' ' + meta.name;
+      if (isEdit) {
+        LT.toast(res.unchanged
+          ? '변경된 내용이 없습니다.'
+          : label + ' 완료 정보를 수정했습니다 · ' + day + (text ? ' · ' + text : '') + ' (이력에 기록)');
+      } else {
+        LT.toast(label + ' 업그레이드 완료 · ' + day + (text ? ' · ' + text : '') + ' (이력에 기록)');
+      }
+    });
+
+    setTimeout(() => { try { memoInput.focus(); } catch (err) {} }, 40);
+    return card;
+  }
+
+  /* ======================================================================
+     상태 변경 ↔ 출하·회수일 연동 (v3.0.7)
+     · 출하로 바꿀 때   : 고객사(현재위치) · 출하일 · 차수(1차/2차)
+     · 비출하로 바꿀 때 : 회수일 · 현재위치(기본 레이저팀)
+     날짜를 비우거나 '날짜 없이 저장'을 누르면 상태(와 위치)만 바뀝니다.
+     ====================================================================== */
+  function statusLocationSuggestions(kind) {
+    const seen = {};
+    const out = [];
+    const push = (v) => {
+      const s = String(v || '').trim();
+      if (!s || seen[s]) return;
+      seen[s] = true;
+      out.push(s);
+    };
+    if (kind === 'customer') {
+      LT.store.lasers.forEach((l) => { if (l.status === '출하' && l.location) push(l.location); });
+    } else {
+      ['레이저팀', '공정실', '4층창고', '사업부', 'DM사업부'].forEach(push);
+      LT.store.lasers.forEach((l) => {
+        if (l.status !== '출하' && l.status !== '폐기' && l.location) push(l.location);
+      });
+    }
+    return out.slice(0, 20);
+  }
+
+  function openStatusModal(laser, next) {
+    if (!laser || !LT.STATUSES.includes(next) || laser.status === next) return null;
+    const isShip = next === '출하';
+    const today = LT.todayKST();
+    const shipSlot = LT.shipSlotFor(laser);
+    const returnSlot = LT.returnSlotFor(laser);
+    const hasTwoOpen = !isShip && returnSlot > 0 &&
+      !!LT.normDate(laser.shipDate) && !LT.normDate(laser.returnDate) &&
+      !!LT.normDate(laser.shipDate2) && !LT.normDate(laser.returnDate2);
+    const hasDate = isShip || returnSlot > 0;
+    const no = 'NO.' + String(laser.no).padStart(3, '0');
+    const locValue = isShip
+      ? ''
+      : (returnSlot > 0 || laser.status === '출하' ? '레이저팀' : (laser.location || '레이저팀'));
+    const locOptions = statusLocationSuggestions(isShip ? 'customer' : 'hq')
+      .map((v) => '<option value="' + esc(v) + '"></option>').join('');
+
+    const dateField = !hasDate
+      ? '<p class="form-hint">진행 중인 출하 기간이 없어 날짜 없이 상태만 바뀝니다. 필요하면 상세의 날짜 입력에서 따로 넣을 수 있습니다.</p>'
+      : '<div class="form-field"><label class="form-label" for="scDate">' + (isShip ? '출하일' : '회수일') + '</label>' +
+          '<input class="input" id="scDate" type="date" value="' + esc(today) + '">' +
+          '<p class="form-hint">' + (isShip
+            ? '출하일부터 오늘까지 사용시간이 자동 계산됩니다.'
+            : (returnSlot === 2 ? '2차 회수일로 기록됩니다. ' : '1차 회수일로 기록됩니다. ') +
+              '회수일을 넣으면 그 기간 사용시간이 확정됩니다.') + '</p></div>';
+
+    const slotField = isShip
+      ? '<div class="form-field"><label class="form-label" for="scSlot">출하 차수</label>' +
+          '<select class="input" id="scSlot">' +
+            '<option value="1"' + (shipSlot === 1 ? ' selected' : '') + '>1차 출하</option>' +
+            '<option value="2"' + (shipSlot === 2 ? ' selected' : '') + '>2차 출하</option>' +
+          '</select>' +
+          '<p class="form-hint">' + (shipSlot === 2
+            ? '1차 출하·회수가 끝나 2차로 제안했습니다.'
+            : '1차 출하일로 기록합니다.') + '</p></div>'
+      : (hasTwoOpen
+        ? '<div class="form-field"><label class="form-label" for="scSlot">회수 차수</label>' +
+            '<select class="input" id="scSlot">' +
+              '<option value="1"' + (returnSlot === 1 ? ' selected' : '') + '>1차 회수</option>' +
+              '<option value="2"' + (returnSlot === 2 ? ' selected' : '') + '>2차 회수</option>' +
+            '</select>' +
+            '<p class="form-hint">1차·2차가 모두 회수 전입니다. 회수한 차수를 골라 주세요.</p></div>'
+        : '');
+
+    const html = '<form id="scForm" novalidate>' +
+      '<div class="modal-head">' +
+        '<h3 class="modal-title">' + esc(next) + LT.eul(next) + ' 변경</h3>' +
+        '<p class="modal-sub">' + esc(no) + ' · ' + esc(laser.serial) + ' — 현재 ' +
+          esc(LT.detailLabel(laser) || laser.status) + (laser.location ? ' / ' + esc(laser.location) : '') + '</p>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<div class="form-field wide"><label class="form-label" for="scLoc">' +
+            (isShip ? '고객사 (현재위치)' : '현재위치') + '</label>' +
+            '<input class="input" id="scLoc" type="text" maxlength="60" list="scLocList" value="' + esc(locValue) + '" ' +
+              'placeholder="' + (isShip ? '예: ATK4, 삼성' : '예: 레이저팀, 공정실') + '" autocomplete="off">' +
+            '<datalist id="scLocList">' + locOptions + '</datalist>' +
+            '<p class="form-hint">' + (isShip
+              ? '출하 장비는 이 이름으로 고객사 구역에 모입니다.'
+              : '본사 룸(보관·점검 등)은 상태 이름으로 자동 분류되고, 이 칸은 위치 표기로 남습니다.') + '</p></div>' +
+          dateField +
+          slotField +
+        '</div>' +
+        '<p class="sc-preview" id="scPreview"></p>' +
+      '</div>' +
+      '<div class="modal-foot">' +
+        '<button class="btn" type="button" data-close-modal>취소</button>' +
+        (hasDate ? '<button class="btn btn-quiet" type="button" data-sc-quick>날짜 없이 저장</button>' : '') +
+        '<button class="btn btn-primary" type="submit">저장</button>' +
+      '</div>' +
+    '</form>';
+
+    const card = modal.open(html);
+    const form = card.querySelector('#scForm');
+    if (!form) return card;
+    const locInput = card.querySelector('#scLoc');
+    const dateInput = card.querySelector('#scDate');
+    const slotSel = card.querySelector('#scSlot');
+    const previewBox = card.querySelector('#scPreview');
+
+    const draftPatch = (day) => LT.statusChangePatch(laser, next, {
+      location: locInput.value,
+      date: day,
+      slot: slotSel ? slotSel.value : returnSlot
+    });
+
+    const renderPreview = () => {
+      if (!previewBox) return;
+      const draft = Object.assign({}, laser, draftPatch(dateInput ? dateInput.value : ''));
+      const u = LT.usageInfo(draft);
+      previewBox.textContent = u.mode === 'manual'
+        ? '출하·회수 날짜가 없어 사용시간은 직접 입력값(' + LT.fmtHours(u.hours) + 'h)을 씁니다.'
+        : LT.usageBreakdown(u) + ' · ' + u.caption;
+    };
+
+    const save = (day) => {
+      const patch = draftPatch(day);
+      const res = LT.store.updateLaser(laser.id, patch);
+      if (!res || !res.changes.length) {
+        LT.toast('변경된 내용이 없습니다.');
+        modal.close();
+        return;
+      }
+      modal.close();
+      flashSave();
+      renderAll();
+      const bits = [next + LT.eul(next) + ' 변경'];
+      if (patch.location) bits.push((isShip ? '고객사 ' : '현재위치 ') + patch.location);
+      if (day) {
+        if (isShip) bits.push('출하일 ' + day + ' (' + (patch.shipDate2 ? '2차' : '1차') + ')');
+        else bits.push('회수일 ' + day + ' (' + (patch.returnDate2 ? '2차' : '1차') + ')');
+      }
+      LT.toast(bits.join(' · ') + ' · 이력에 기록');
+    };
+
+    [locInput, dateInput, slotSel].forEach((el) => {
+      if (!el) return;
+      el.addEventListener('input', renderPreview);
+      el.addEventListener('change', renderPreview);
+    });
+    renderPreview();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = dateInput ? dateInput.value : '';
+      if (raw && !LT.normDate(raw)) {
+        LT.toast('날짜를 확인해 주세요. (YYYY-MM-DD)', { type: 'danger' });
+        return;
+      }
+      save(LT.normDate(raw));
+    });
+
+    const quick = card.querySelector('[data-sc-quick]');
+    if (quick) quick.addEventListener('click', () => save(''));
+
+    return card;
   }
 
   /* ---------------- export tab ---------------- */
@@ -4972,6 +5438,10 @@ LT.historyCategory = function (h) {
         '<span class="d-upg-when">' + (st.done
           ? esc(LT.fmtDateTime(st.at)) + ' 완료' + (st.memo ? ' · ' + esc(st.memo) : '')
           : '미완료') + '</span>' +
+        (st.done
+          ? '<button class="d-upg-edit" type="button" data-upg-edit="' + laser.id + '" data-upg-key="' + ut.key + '" ' +
+              'title="완료일·장소·메모 수정">수정</button>'
+          : '') +
       '</div>';
     }).join('');
 
@@ -5523,17 +5993,8 @@ LT.historyCategory = function (h) {
         const next = btn.dataset.setStatus;
         const laser = LT.store.laserById(id);
         if (!laser || laser.status === next) return;
-        const patch = { status: next };
-        let cleared = '';
-        if (laser.detailStatus && LT.statusOf(laser.detailStatus) !== next) {
-          cleared = ' (상세 표기 \'' + laser.detailStatus + '\'는 분류가 달라 지웠습니다)';
-          patch.detailStatus = '';
-        }
-        LT.store.updateLaser(id, patch);
-        flashSave();
-        renderDrawer();
-        renderAll();
-        LT.toast('상태를 ' + next + LT.eul(next) + ' 변경하고 이력에 기록했습니다.' + cleared);
+        /* 출하 / 비출하 전환은 출하일·회수일과 현재위치를 함께 확인하는 모달을 거칩니다. */
+        openStatusModal(laser, next);
         return;
       }
       if (closest('[data-add-hours]')) {
@@ -5550,6 +6011,15 @@ LT.historyCategory = function (h) {
         return;
       }
       if (closest('[data-close-drawer]')) { closeDetail(); return; }
+
+      /* 업그레이드 완료 정보 수정 (목록 · 상세 공통) */
+      const upgEditBtn = closest('[data-upg-edit]');
+      if (upgEditBtn) {
+        const laser = LT.store.laserById(upgEditBtn.dataset.upgEdit);
+        const key = upgEditBtn.dataset.upgKey || state.upgType;
+        if (laser) openUpgradeModal(laser, key, 'edit');
+        return;
+      }
 
       if (closest('[data-export]')) { doExport(closest('[data-export]').dataset.export); return; }
       if (closest('[data-quick-export]')) {
@@ -5615,6 +6085,15 @@ LT.historyCategory = function (h) {
         if (t.disabled) return;
         const id = t.dataset.upgToggle;
         const key = t.dataset.upgKey || state.upgType;
+        const laser = LT.store.laserById(id);
+        if (!laser) return;
+        /* 완료로 체크할 때는 바로 저장하지 않고 완료일·장소를 받는 모달을 띄웁니다.
+           (모달에서 취소하면 체크 표시를 원래대로 되돌립니다) */
+        if (t.checked && !LT.upgradeState(laser, key).done) {
+          t.checked = false;
+          openUpgradeModal(laser, key, 'complete');
+          return;
+        }
         const res = LT.store.setUpgrade(id, key, t.checked);
         if (!res.ok) {
           LT.toast(res.message || '업그레이드 상태를 저장하지 못했습니다.', { type: 'danger' });
@@ -5907,6 +6386,8 @@ LT.historyCategory = function (h) {
     openDetail: openDetail,
     closeDetail: closeDetail,
     openLaserForm: openLaserForm,
+    openUpgradeModal: openUpgradeModal,
+    openStatusModal: openStatusModal,
     doExport: doExport,
     goView: goView
   };
