@@ -1,4 +1,4 @@
-# LASER TRACKER · 레이저 제작 이력 및 자산관리 시스템 (3.0.5 · Dumper 업그레이드 실적 6대)
+# LASER TRACKER · 레이저 제작 이력 및 자산관리 시스템 (3.0.6 · 폐기 장비 업그레이드 대상 제외)
 
 Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이력 관리 웹앱.
 단일 HTML 파일로 동작하며, SheetJS가 내장되어 인터넷 없이도 엑셀(.xlsx) 내보내기가 가능합니다.
@@ -9,8 +9,8 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 |---|---|
 | **영구 라이브 URL (GitHub Pages)** | **https://phindol00.github.io/laser-tracker/** |
 | GitHub 저장소 | https://github.com/phindol00/laser-tracker (public, main 루트) |
-| 최종 배포 | 2026-12-09 09:45 KST · commit `1ed0747` · index.html md5 `cc814ee7…` (3.0.5 Dumper 업그레이드 실적 6대) |
-| 파일 크기 | 1,245,262 bytes (약 1.25MB · SheetJS 내장) |
+| 최종 배포 | 2026-12-09 10:01 KST · commit `d4db83b` · index.html md5 `2611f156…` (3.0.6 폐기 장비 업그레이드 대상 제외) |
+| 파일 크기 | 1,251,281 bytes (약 1.25MB · SheetJS 내장) |
 | 검증용 미리보기 | https://phindol00.github.io/laser-tracker/desktop-preview.html (1440×900) · **/mobile-preview.html** (390×844) |
 | 임시 라이브 URL (ship.page) | https://mighty-neon-4j9ij.ship.place/ |
 | 만료 (UTC) | 2026-12-10 (7일) |
@@ -20,6 +20,16 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 > `desktop-preview.html` · `mobile-preview.html`은 `index.html`을 1440×900 · 390×844 크기로 감싼 검증용 셸입니다.
 > 데이터는 도메인별 `localStorage`에 저장되므로, ship.page 임시 주소에서 작업한 기록은 Pages 주소와 공유되지 않습니다.
 > 계속 쓸 때는 **설정 → JSON 백업**으로 옮기세요.
+
+## 3.0.6 · 업그레이드 이력에서 폐기 장비 대상 제외 — 2026-12-09
+
+요청: "업그레이드 이력에 대한 대상을 폐기이미한놈들은 비활성 처리해줘 그애들은 할필요가없어서".
+
+- `폐기` 14대를 분모에서 제외 — `6 / 71` · `대상 71 · 완료 6 · 미완료 65 · 8.5%`.
+- `전체` 필터에서 폐기 14대는 목록 맨 아래에 점선 체크박스·`disabled`·`폐기 · 대상 제외`로 표시되고 체크되지 않습니다.
+- `미완료` 65행 · `완료` 6행, 상세 드로어도 `대상 제외 (폐기)`. `LT.isUpgradeTarget` + `setUpgrade` 스토어 방어, 폐기↔복구 동적 계산.
+- 85대 데이터·`localStorage`·백업/복원·엑셀 경로 유지. 검증 `tests/upgrade_disposed_test.py` + 기존 4개 테스트 PASS, 라이브 `window.__ltErrors` 0건.
+- 스크린샷 `screenshots/v3.0.6/`.
 
 ## 3.0.5 · Dumper 업그레이드 실적 6대 (2026-11-05 · 12-02 · 12-03) — 2026-12-09
 
