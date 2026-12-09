@@ -9,8 +9,8 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 |---|---|
 | **영구 라이브 URL (GitHub Pages)** | **https://phindol00.github.io/laser-tracker/** |
 | GitHub 저장소 | https://github.com/phindol00/laser-tracker (public, main 루트) |
-| 최종 배포 | 2026-12-09 08:56 KST · commit `11da8b7` · index.html md5 `d42eb82f…` (3.0.3 상세 패널 전체 이력 탭) |
-| 파일 크기 | 1,214,499 bytes (약 1.21MB · SheetJS 내장) |
+| 최종 배포 | 2026-12-09 08:57 KST · commit `f516d9d` · index.html md5 `4d9d7d50…` (3.0.3 상세 패널 전체 이력 탭) |
+| 파일 크기 | 1,215,009 bytes (약 1.21MB · SheetJS 내장) |
 | 검증용 미리보기 | https://phindol00.github.io/laser-tracker/desktop-preview.html (1440×900) · **/mobile-preview.html** (390×844) |
 | 임시 라이브 URL (ship.page) | https://mighty-neon-4j9ij.ship.place/ |
 | 만료 (UTC) | 2026-12-10 (7일) |
@@ -43,9 +43,21 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 - 데이터·`localStorage`·기존 1회 보정 패치(`patch39_71_v1`, `patchEvalProcessDev_v1`, `patch_20261209_v1`)·XLSX/JSON 백업 로직 무변경. 시드 데이터 무변경.
 - 헤더 요약 줄에 `이력 N건`을 함께 표시.
 
-### 4) 검증 (2026-12-09)
+### 4) 함께 고친 것 — 드로어 스크롤
+- 드로어 본문이 화면보다 길 때 실제로 스크롤되지 않고 하단이 잘리던 기존 레이아웃 문제를 고쳤습니다(`#drawerContent` 를 `display:flex; min-height:0` 로 높이 제한). 헤더·탭은 고정, 본문(`#drawerScroll`)만 스크롤됩니다.
+
+### 5) 검증 (2026-12-09, 실제 Chrome · https://phindol00.github.io/laser-tracker/)
 - `python3 tests/drawer_history_test.py` — 문법, 유형 분류, 탭·배지, 시간순/최신순, 필터별 건수 합계, 빈 상태, 상태 변경 후 즉시 갱신 (전부 PASS).
 - `python3 tests/patch_20261209_test.py` — 기존 1회 보정 회귀 47항목 PASS.
+- 라이브 확인: `v3.0.3` 반영·콘솔 에러 0건, NO.045(ESH2407A45A6) 드로어에서 `기본 정보 | 전체 이력 3` 탭 전환, 이력 시간순(2024-12-09 출하 → 2026-11-25 회수 → 2026-12-09 등록), `최신순` 토글, 유형 필터 4종·건수 일치, 메모 기록 시 배지 3→4·리스트 즉시 갱신, 모바일 390×844에서 탭·칩·행 잘림 없음.
+
+### 스크린샷 (`laser_tracker_build/screenshots/v3.0.3/`)
+| 파일 | 화면 |
+|---|---|
+| `01_detail_info_desktop_1920.png` | 드로어 `기본 정보` 탭 (헤더 요약 `이력 3건`, 상단 탭 2개) |
+| `02_detail_history_desktop_1920.png` | `전체 이력` 탭 — 시간순 3건 · 정렬 토글 · 유형 필터 · 수동 기록 |
+| `03_detail_history_mobile_390.png` | 모바일(390×844) 전체 이력 탭 |
+| `04_detail_history_mobile_empty_390.png` | 모바일 필터 결과 0건 빈 상태 + `전체 이력 보기` |
 
 ## 3.0.2 · 2026-12-09 현황 6대 반영 — 2026-12-09
 
