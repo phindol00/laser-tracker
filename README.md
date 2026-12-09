@@ -47,8 +47,8 @@ Apple macOS/iOS 스타일(Liquid Glass · Neutral Tone)의 레이저 자산·이
 - 드로어 본문이 화면보다 길 때 실제로 스크롤되지 않고 하단이 잘리던 기존 레이아웃 문제를 고쳤습니다(`#drawerContent` 를 `display:flex; min-height:0` 로 높이 제한). 헤더·탭은 고정, 본문(`#drawerScroll`)만 스크롤됩니다.
 
 ### 5) 검증 (2026-12-09, 실제 Chrome · https://phindol00.github.io/laser-tracker/)
-- `python3 tests/drawer_history_test.py` — 문법, 유형 분류, 탭·배지, 시간순/최신순, 필터별 건수 합계, 빈 상태, 상태 변경 후 즉시 갱신 (전부 PASS).
-- `python3 tests/patch_20261209_test.py` — 기존 1회 보정 회귀 47항목 PASS.
+- `python3 tests/drawer_history_test.py` — 문법, 유형 분류(9가지), 탭·배지, 시간순/최신순, 필터별 건수 합계, 빈 상태, 상태 변경 후 즉시 갱신 · 47항목 PASS.
+- `python3 tests/patch_20261209_test.py` — 기존 1회 보정 회귀 52항목 PASS. (이력 검증을 실행 시각에 흔들리지 않도록 항목(field) 기준 조회로 정리)
 - 라이브 확인: `v3.0.3` 반영·콘솔 에러 0건, NO.045(ESH2407A45A6) 드로어에서 `기본 정보 | 전체 이력 3` 탭 전환, 이력 시간순(2024-12-09 출하 → 2026-11-25 회수 → 2026-12-09 등록), `최신순` 토글, 유형 필터 4종·건수 일치, 메모 기록 시 배지 3→4·리스트 즉시 갱신, 모바일 390×844에서 탭·칩·행 잘림 없음.
 
 ### 스크린샷 (`laser_tracker_build/screenshots/v3.0.3/`)
