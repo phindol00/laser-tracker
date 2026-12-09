@@ -1450,6 +1450,142 @@ select.input {
 @media (max-width: 480px) {
   #statusSeg .seg { flex: 1 1 calc(33.333% - 3px); justify-content: center; }
 }
+
+/* ==========================================================================
+   3.0.4 · 업그레이드 이력 — 하위 메뉴 · 체크리스트
+   ========================================================================== */
+.subtabs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.subtab {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 9px 15px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: var(--sh-1);
+  font-size: 13px; font-weight: 560; color: var(--ink-2);
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .2s ease, transform .12s ease;
+}
+.subtab:hover { color: var(--ink); background: #fff; }
+.subtab:active { transform: scale(0.98); }
+.subtab.active {
+  background: #fff; color: var(--accent); font-weight: 640;
+  border-color: var(--accent-ring);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(16, 24, 40, .05), 0 10px 22px -16px rgba(16, 24, 40, .45);
+}
+.subtab-count {
+  font-size: 10.5px; font-weight: 620; color: var(--ink-3);
+  background: rgba(20, 24, 33, .05); padding: 2px 8px; border-radius: var(--r-pill);
+  font-variant-numeric: tabular-nums;
+}
+.subtab.active .subtab-count { color: var(--accent); background: var(--accent-soft); }
+
+/* ---- 요약 ---- */
+.upg-summary {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px; padding: 18px 22px; margin-bottom: 14px;
+}
+.upg-stat { display: flex; flex-direction: column; gap: 3px; padding-right: 16px; border-right: 1px solid var(--line); min-width: 0; }
+.upg-stat:last-child { border-right: 0; padding-right: 0; }
+.upg-stat-lbl { font-size: 11.5px; font-weight: 550; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upg-stat-val { font-size: 26px; font-weight: 680; letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.upg-stat-val small { font-size: 11.5px; font-weight: 520; color: var(--ink-3); margin-left: 3px; letter-spacing: 0; }
+.upg-stat.is-done .upg-stat-val { color: #2F7D6B; }
+.upg-stat.is-todo .upg-stat-val { color: var(--ink-2); }
+.upg-stat.is-rate .upg-stat-val { color: var(--accent); }
+.upg-stat-bar { height: 5px; margin-top: 7px; border-radius: 9px; background: rgba(20, 24, 33, .07); overflow: hidden; }
+.upg-stat-bar > span { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, #6E8FC4, #3D5C8C); transition: width .3s ease; }
+
+/* ---- 목록 ---- */
+.upg-card { padding: 0; overflow: hidden; }
+.upg-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 20px; border-bottom: 1px solid var(--line);
+  font-size: 12.5px; color: var(--ink-2);
+}
+.upg-meta b { color: var(--ink); font-weight: 640; }
+.upg-meta-right { font-size: 11.5px; color: var(--ink-3); white-space: nowrap; }
+.upg-meta-right b { color: var(--ink-2); }
+.upg-all-done { color: #2F7D6B; font-weight: 620; }
+.upg-list { padding: 4px 8px; }
+.upg-row {
+  display: grid; grid-template-columns: 26px 82px minmax(0, 1fr) 128px 66px;
+  gap: 12px; align-items: center;
+  padding: 10px 12px; border-top: 1px solid var(--line); border-radius: 10px;
+}
+.upg-row:first-child { border-top: 0; }
+.upg-row:hover { background: rgba(74, 114, 174, .035); }
+.upg-row.is-done .upg-serial { color: var(--ink-2); }
+.upg-no { font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.upg-main { min-width: 0; display: flex; flex-direction: column; gap: 1px; cursor: pointer; }
+.upg-serial { font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -0.005em; }
+.upg-sub { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.upg-when { font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.upg-state {
+  font-size: 11px; font-weight: 620; text-align: center; white-space: nowrap;
+  padding: 4px 0; border-radius: var(--r-pill);
+  background: rgba(20, 24, 33, .05); color: var(--ink-3);
+}
+.upg-state.done { background: rgba(47, 125, 107, .11); color: #2F7D6B; }
+.upg-empty { padding: 44px 20px; text-align: center; }
+.upg-foot { padding: 11px 20px 13px; border-top: 1px solid var(--line); }
+
+/* ---- 체크박스 (목록 · 상세 공통) ---- */
+.upg-check {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; flex-shrink: 0; cursor: pointer;
+}
+.upg-check input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.upg-box {
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 7px;
+  border: 1.6px solid rgba(20, 24, 33, .2); background: #fff; color: #fff;
+  transition: background .16s ease, border-color .16s ease, transform .12s ease, box-shadow .18s ease;
+}
+.upg-check:hover .upg-box { border-color: rgba(20, 24, 33, .38); }
+.upg-check input:checked + .upg-box { background: #2F7D6B; border-color: #2F7D6B; }
+.upg-check input:focus-visible + .upg-box { box-shadow: 0 0 0 3.5px var(--accent-ring); }
+.upg-check input:active + .upg-box { transform: scale(.93); }
+
+/* ---- 상세 패널 업그레이드 ---- */
+.d-upg-list { display: flex; flex-direction: column; gap: 4px; }
+.d-upg-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 11px; border-radius: 10px; background: var(--card-soft);
+}
+.d-upg-name { font-size: 12.5px; font-weight: 560; }
+.d-upg-when { margin-left: auto; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .upg-summary { grid-template-columns: 1fr 1fr; gap: 14px 16px; padding: 16px; }
+  .upg-stat { padding-right: 0; border-right: 0; }
+  .upg-stat-val { font-size: 23px; }
+}
+@media (max-width: 640px) {
+  #tabs .tab[data-tab="upgrades"] .tab-txt { display: none; }
+  #tabs .tab[data-tab="upgrades"] .tab-txt-short { display: inline; }
+  .upg-meta { padding: 12px 14px; }
+  .upg-list { padding: 2px 6px; }
+  .upg-row {
+    grid-template-columns: 26px 66px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "check no main state"
+      "check no when when";
+    gap: 3px 10px; padding: 12px 10px;
+  }
+  .upg-check { grid-area: check; align-self: center; }
+  .upg-no { grid-area: no; }
+  .upg-main { grid-area: main; }
+  .upg-when { grid-area: when; text-align: left; font-size: 11px; color: var(--ink-3); }
+  .upg-state { grid-area: state; justify-self: end; padding: 3px 9px; }
+  .upg-foot { padding: 10px 14px 12px; }
+  .subtab { padding: 8px 13px; font-size: 12.5px; }
+}
+@media (max-width: 360px) {
+  .upg-summary { grid-template-columns: 1fr; gap: 10px; }
+  .upg-stat { flex-direction: row; align-items: baseline; justify-content: space-between; }
+  .upg-stat-val { font-size: 20px; }
+  .upg-stat-bar { display: none; }
+}
 </style>
 </head>
 <body>
@@ -1471,6 +1607,9 @@ select.input {
       <button class="tab" data-tab="dashboard" type="button">전체 현황</button>
       <button class="tab" data-tab="lasers" type="button">레이저 관리</button>
       <button class="tab" data-tab="history" type="button">이력 관리</button>
+      <button class="tab" data-tab="upgrades" type="button">
+        <span class="tab-txt">업그레이드 이력</span><span class="tab-txt-short">업그레이드</span>
+      </button>
       <button class="tab" data-tab="map" type="button">
         <svg class="tab-pin" viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><path d="M8 14s4.4-4.3 4.4-7.2a4.4 4.4 0 1 0-8.8 0C3.6 9.7 8 14 8 14Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.7" r="1.5" fill="currentColor"/></svg>
         <span class="tab-txt">위치 현황</span>
@@ -1718,6 +1857,55 @@ select.input {
     </div>
   </section>
 
+  <!-- ============ 업그레이드 이력 ============ -->
+  <section class="view" id="view-upgrades" hidden>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">업그레이드 이력</p>
+        <h1 class="page-title">업그레이드 이력</h1>
+        <p class="page-sub">레이저별 업그레이드 진행 여부를 체크로 관리합니다. 체크한 날짜는 <strong>완료 일시</strong>로 남고, 해당 레이저 상세의 <strong>전체 이력</strong>에도 함께 기록됩니다.</p>
+      </div>
+    </div>
+
+    <nav class="subtabs" id="upgradeSubtabs" role="tablist" aria-label="업그레이드 항목"></nav>
+
+    <section class="card upg-summary" id="upgradeSummary" aria-label="업그레이드 요약"></section>
+
+    <div class="toolbar card">
+      <div class="segmented segmented-wrap" id="upgradeFilterSeg" role="tablist" aria-label="완료 여부 필터"></div>
+      <div class="toolbar-row">
+        <div class="search-field">
+          <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.1 3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="upgradeSearchInput" type="search" placeholder="관리번호(NO.045), 시리얼, 위치 검색" autocomplete="off">
+        </div>
+        <label class="select-field">
+          <span>정렬</span>
+          <select id="upgradeSortSelect">
+            <option value="noAsc">NO. 오름차순</option>
+            <option value="undoneFirst">미완료 우선</option>
+            <option value="doneRecent">완료 최근순</option>
+            <option value="noDesc">NO. 내림차순</option>
+          </select>
+        </label>
+        <button class="btn btn-quiet" type="button" id="upgradeResetBtn">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6V6H9.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          필터 초기화
+        </button>
+      </div>
+    </div>
+
+    <section class="card upg-card">
+      <div class="upg-meta">
+        <span id="upgradeCountText">전체 0대</span>
+        <span class="upg-meta-right" id="upgradeMetaNote"></span>
+      </div>
+      <ul class="upg-list" id="upgradeList"></ul>
+      <div class="upg-foot">
+        <p class="foot-note">체크는 누르는 즉시 저장되며, 새로고침하거나 앱을 다시 열어도 유지됩니다. 시리얼을 누르면 해당 레이저 상세와 전체 이력을 볼 수 있습니다.</p>
+      </div>
+    </section>
+  </section>
+
   <!-- ============ 엑셀 내보내기 ============ -->
   <section class="view" id="view-export" hidden>
     <div class="page-head">
@@ -1867,7 +2055,7 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>3.0.3 · Phase 06 · 상세 패널 전체 이력(시간순) 탭</dd></div>
+          <div><dt>버전</dt><dd>3.0.4 · Phase 07 · 업그레이드 이력(Dumper) 체크 관리</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
           <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 설정</dd></div>
@@ -1927,7 +2115,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.0.3';
+LT.APP_VERSION = '3.0.4';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
 
 LT.STATUS_META = {
@@ -1960,9 +2148,52 @@ LT.TYPE_META = {
   '사용시간 변경': '#7A828E',
   '시리얼 변경': '#7A828E',
   '정보 수정':   '#7A828E',
+  'Dumper 업그레이드': '#4E7C8C',
   '메모':        '#93939A'
 };
 LT.typeColor = (t) => LT.TYPE_META[t] || '#93939A';
+
+/* ---------------- 업그레이드 이력 (UPGRADE LOG) ----------------
+   상단 메뉴 '업그레이드 이력'의 하위 메뉴가 곧 업그레이드 항목입니다.
+   항목을 하나 더 만들 때는 이 배열에 key · name · 설명만 추가하면
+   하위 메뉴 탭 · 요약 · 목록 · 이력 기록이 모두 따라갑니다. (예: 'chiller' 등)
+   체크 상태는 레이저 객체의 upgrades[key] = { done, at, actor } 에 저장되어
+   JSON 백업·복원에도 그대로 함께 담깁니다. */
+LT.UPGRADE_TYPES = [
+  {
+    key: 'dumper',
+    name: 'Dumper',
+    historyType: 'Dumper 업그레이드',
+    desc: 'Dumper 업그레이드를 마친 레이저를 체크로 관리합니다.'
+  }
+];
+LT.UPGRADE_META = LT.UPGRADE_TYPES.reduce(function (m, u) { m[u.key] = u; return m; }, {});
+LT.upgradeMeta = function (key) { return LT.UPGRADE_META[key] || null; };
+
+/* 레이저 1대의 업그레이드 상태 — 저장값이 없으면 미완료로 봅니다. */
+LT.upgradeState = function (laser, key) {
+  const raw = (laser && laser.upgrades && laser.upgrades[key]) || null;
+  return {
+    done: !!(raw && raw.done),
+    at: (raw && raw.done && raw.at) ? String(raw.at) : '',
+    actor: (raw && raw.done && raw.actor) ? String(raw.actor) : ''
+  };
+};
+/* 저장값 정리 — 아는 항목만 남기고 done/at/actor 를 문자열·불리언으로 맞춥니다. */
+LT.normalizeUpgrades = function (raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  LT.UPGRADE_TYPES.forEach(function (u) {
+    const v = raw[u.key];
+    if (!v || typeof v !== 'object') return;
+    if (v.done) {
+      out[u.key] = { done: true, at: String(v.at || ''), actor: String(v.actor || '') };
+    } else {
+      out[u.key] = { done: false, at: '', actor: '' };
+    }
+  });
+  return out;
+};
 
 /* ---------------- 위치 현황(LOCATION MAP) 공간 구조 ---------------- */
 /* 본사 안의 파티션 룸 — 상태명이 곧 방 이름입니다. (대여는 해당 장비가 있을 때만 노출) */
@@ -2697,6 +2928,7 @@ LT.store = {
       }, l);
       laser.hours = Number(laser.hours) || 0;
       laser.history = Array.isArray(laser.history) ? laser.history : [];
+      laser.upgrades = LT.normalizeUpgrades(laser.upgrades);
       laser.detailStatus = String(laser.detailStatus || '').trim();
       if (LT.STATUSES.indexOf(laser.status) < 0) laser.status = LT.statusOf(laser.status);
       laser.shipDate = LT.normDate(laser.shipDate);
@@ -2818,6 +3050,53 @@ LT.store = {
     });
     this.persist('move');
     return { ok: true, laser: laser, from: fromName, to: roomLabel, sameStatus: prevStatus === laser.status };
+  },
+
+  /* ---------------- 업그레이드 이력 ----------------
+     체크를 켜면 완료 일시를 저장하고, 끄면 완료 일시를 비웁니다.
+     어느 쪽이든 해당 레이저 이력에 'Dumper 업그레이드' 한 건이 남아
+     상세 드로어의 전체 이력에서도 추적됩니다. */
+  getUpgrade(id, key) {
+    const laser = this.laserById(id);
+    if (!laser) return null;
+    return LT.upgradeState(laser, key);
+  },
+
+  setUpgrade(id, key, done) {
+    const meta = LT.UPGRADE_META[key];
+    const laser = this.laserById(id);
+    if (!meta) return { ok: false, message: '알 수 없는 업그레이드 항목입니다.' };
+    if (!laser) return { ok: false, message: '대상 레이저를 찾을 수 없습니다.' };
+    const prev = LT.upgradeState(laser, key);
+    const next = !!done;
+    if (prev.done === next) return { ok: true, unchanged: true, laser: laser, state: prev };
+
+    const at = new Date().toISOString();
+    laser.upgrades = LT.normalizeUpgrades(laser.upgrades);
+    laser.upgrades[key] = next
+      ? { done: true, at: at, actor: this.db.settings.operator || '관리자' }
+      : { done: false, at: '', actor: '' };
+
+    this.pushHistory(laser, {
+      type: meta.historyType,
+      field: meta.name + ' 업그레이드',
+      from: prev.done ? '완료' : '미완료',
+      to: next ? '완료' : '미완료',
+      note: next ? meta.name + ' 업그레이드 완료' : meta.name + ' 업그레이드 완료 취소 (미완료로 되돌림)'
+    });
+    this.persist('upgrade');
+    return { ok: true, laser: laser, state: laser.upgrades[key], at: at, prev: prev };
+  },
+
+  /* 하위 메뉴(항목)별 진행 요약 — 삭제되지 않은 전체 레이저가 대상입니다. */
+  upgradeSummary(key) {
+    const list = this.db.lasers;
+    let done = 0;
+    list.forEach(function (l) { if (LT.upgradeState(l, key).done) done++; });
+    const total = list.length;
+    const pending = total - done;
+    const percent = total ? Math.round((done / total) * 1000) / 10 : 0;
+    return { total: total, done: done, pending: pending, percent: percent };
   },
 
   statusCounts() {
@@ -3080,7 +3359,7 @@ function labelOf(field) {
 LT.labelOf = labelOf;
 
 /* 상태 → 이력 구분 옵션 (이력 관리 탭) */
-LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검', '테스트', '평가', '공정개발', '대여', '담당자 변경', '위치 변경', '사용시간 변경', '폐기', '메모'];
+LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검', '테스트', '평가', '공정개발', '대여', '담당자 변경', '위치 변경', '사용시간 변경', '폐기', 'Dumper 업그레이드', '메모'];
 
 /* 상세 패널 '전체 이력' 탭의 유형 필터
    이력 한 건은 반드시 셋 중 하나로 분류되어, 어떤 필터에서도 빠지지 않습니다.
@@ -3281,7 +3560,11 @@ LT.historyCategory = function (h) {
     histCat: '전체',          /* 전체 이력 유형 필터 */
     mapFilter: '전체',
     mapSel: null,
-    dragId: null
+    dragId: null,
+    upgType: 'dumper',        /* 업그레이드 이력 하위 메뉴 — LT.UPGRADE_TYPES 의 key */
+    upgFilter: '전체',        /* 전체 | 완료 | 미완료 */
+    upgSearch: '',
+    upgSort: 'noAsc'          /* 기본: NO.001 ~ NO.085 순 */
   };
 
   /* ---------------- helpers ---------------- */
@@ -3518,7 +3801,7 @@ LT.historyCategory = function (h) {
   }
 
   /* ---------------- router ---------------- */
-  const VIEWS = { dashboard: 'view-dashboard', lasers: 'view-lasers', history: 'view-history', map: 'view-map', export: 'view-export', settings: 'view-settings' };
+  const VIEWS = { dashboard: 'view-dashboard', lasers: 'view-lasers', history: 'view-history', upgrades: 'view-upgrades', map: 'view-map', export: 'view-export', settings: 'view-settings' };
 
   function goView(view) {
     if (!VIEWS[view]) return;
@@ -3540,6 +3823,7 @@ LT.historyCategory = function (h) {
     if (state.view === 'dashboard') renderDashboard();
     if (state.view === 'lasers') renderLasers();
     if (state.view === 'history') renderHistory();
+    if (state.view === 'upgrades') renderUpgrades();
     if (state.view === 'map') renderMap();
     if (state.view === 'export') renderExport();
     if (state.view === 'settings') renderSettings();
@@ -3761,6 +4045,155 @@ LT.historyCategory = function (h) {
 
   function svgClock() {
     return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none"><circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.6V12l3 1.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  }
+
+  /* ======================================================================
+     업그레이드 이력 (3.0.4) — 하위 메뉴별 체크 관리
+     ====================================================================== */
+  const UPG_ALL = '전체';
+  const UPG_FILTERS = ['전체', '완료', '미완료'];
+
+  function upgFiltered() {
+    const key = state.upgType;
+    let arr = LT.store.lasers.slice();
+    if (state.upgFilter === '완료') arr = arr.filter((l) => LT.upgradeState(l, key).done);
+    else if (state.upgFilter === '미완료') arr = arr.filter((l) => !LT.upgradeState(l, key).done);
+
+    const qq = state.upgSearch.trim().toLowerCase();
+    if (qq) {
+      const compact = qq.replace(/[\s.-]/g, '');
+      arr = arr.filter((l) => {
+        const hay = [String(l.no), 'no.' + l.no, String(l.no).padStart(3, '0'),
+          l.serial, l.location, l.detailStatus, l.status].join(' ').toLowerCase();
+        if (hay.indexOf(qq) >= 0) return true;
+        return compact.length > 0 && hay.replace(/[\s.-]/g, '').indexOf(compact) >= 0;
+      });
+    }
+
+    const byNo = (a, b) => (Number(a.no) || 0) - (Number(b.no) || 0);
+    const doneAt = (l) => LT.upgradeState(l, key).at || '';
+    const out = arr.slice();
+    switch (state.upgSort) {
+      case 'noDesc': out.sort((a, b) => byNo(b, a)); break;
+      case 'undoneFirst':
+        out.sort((a, b) => {
+          const da = LT.upgradeState(a, key).done ? 1 : 0;
+          const db = LT.upgradeState(b, key).done ? 1 : 0;
+          return da !== db ? da - db : byNo(a, b);
+        });
+        break;
+      case 'doneRecent':
+        out.sort((a, b) => {
+          const x = doneAt(a), y = doneAt(b);
+          if (!x && !y) return byNo(a, b);
+          if (!x) return 1;
+          if (!y) return -1;
+          return x < y ? 1 : (x > y ? -1 : byNo(a, b));
+        });
+        break;
+      default: out.sort(byNo);
+    }
+    return out;
+  }
+
+  function renderUpgrades() {
+    if (!LT.UPGRADE_META[state.upgType]) state.upgType = LT.UPGRADE_TYPES[0].key;
+    if (UPG_FILTERS.indexOf(state.upgFilter) < 0) state.upgFilter = UPG_ALL;
+    const meta = LT.upgradeMeta(state.upgType);
+    const sum = LT.store.upgradeSummary(state.upgType);
+
+    /* 하위 메뉴 — 항목을 늘리면 LT.UPGRADE_TYPES 에 따라 그대로 늘어납니다. */
+    const subBox = q('upgradeSubtabs');
+    if (subBox) {
+      subBox.innerHTML = LT.UPGRADE_TYPES.map((u) => {
+        const s = LT.store.upgradeSummary(u.key);
+        const on = u.key === state.upgType;
+        return '<button class="subtab' + (on ? ' active' : '') + '" type="button" role="tab" aria-selected="' + on + '" data-upg-sub="' + esc(u.key) + '">' +
+          '<span class="subtab-name">' + esc(u.name) + '</span>' +
+          '<span class="subtab-count">' + s.done + ' / ' + s.total + '</span>' +
+        '</button>';
+      }).join('');
+    }
+
+    const summaryBox = q('upgradeSummary');
+    if (summaryBox) {
+      summaryBox.innerHTML =
+        '<div class="upg-stat">' +
+          '<span class="upg-stat-lbl">' + esc(meta.name) + ' 전체 대상</span>' +
+          '<span class="upg-stat-val">' + sum.total + '<small>대</small></span></div>' +
+        '<div class="upg-stat is-done">' +
+          '<span class="upg-stat-lbl">업그레이드 완료</span>' +
+          '<span class="upg-stat-val">' + sum.done + '<small>대</small></span></div>' +
+        '<div class="upg-stat is-todo">' +
+          '<span class="upg-stat-lbl">미완료</span>' +
+          '<span class="upg-stat-val">' + sum.pending + '<small>대</small></span></div>' +
+        '<div class="upg-stat is-rate">' +
+          '<span class="upg-stat-lbl">진행률</span>' +
+          '<span class="upg-stat-val">' + sum.percent + '<small>%</small></span>' +
+          '<span class="upg-stat-bar"><span style="width:' + Math.min(100, Math.max(0, sum.percent)) + '%"></span></span></div>';
+    }
+
+    const segBox = q('upgradeFilterSeg');
+    if (segBox) {
+      const counts = { '전체': sum.total, '완료': sum.done, '미완료': sum.pending };
+      const html = UPG_FILTERS.map((f) =>
+        '<button class="seg' + (state.upgFilter === f ? ' active' : '') + '" type="button" role="tab" data-upg-filter="' + f + '">' +
+          f + '<span class="seg-count">' + counts[f] + '</span></button>'
+      ).join('');
+      if (segBox._html !== html) { segBox.innerHTML = html; segBox._html = html; }
+    }
+
+    const input = q('upgradeSearchInput');
+    if (input) {
+      if (document.activeElement !== input && input.value !== state.upgSearch) input.value = state.upgSearch;
+    }
+    const sortSel = q('upgradeSortSelect');
+    if (sortSel) sortSel.value = state.upgSort;
+
+    const rows = upgFiltered();
+    const countBox = q('upgradeCountText');
+    if (countBox) {
+      countBox.innerHTML = '전체 <b>' + sum.total + '</b>대' +
+        (rows.length !== sum.total ? ' · 조건에 맞는 <b>' + rows.length + '</b>대' : '') +
+        ' · ' + esc(meta.name) + ' 완료 <b>' + sum.done + '</b>대';
+    }
+    const noteBox = q('upgradeMetaNote');
+    if (noteBox) {
+      noteBox.innerHTML = sum.pending
+        ? '미완료 <b>' + sum.pending + '</b>대 · 진행률 ' + sum.percent + '%'
+        : '<span class="upg-all-done">✓ 모두 완료</span>';
+    }
+
+    const listBox = q('upgradeList');
+    if (!listBox) return;
+    if (!rows.length) {
+      listBox.innerHTML = '<li class="upg-empty">' +
+        '<p class="empty-title">조건에 맞는 레이저가 없습니다</p>' +
+        '<p class="empty-sub">검색어나 완료 필터를 초기화해 보세요.</p></li>';
+      return;
+    }
+    listBox.innerHTML = rows.map((l) => {
+      const st = LT.upgradeState(l, state.upgType);
+      const when = st.at ? LT.fmtDateTime(st.at) : '';
+      return '<li class="upg-row' + (st.done ? ' is-done' : '') + '">' +
+        '<label class="upg-check" title="' + (st.done
+          ? '완료 (' + esc(when) + ') · 다시 누르면 미완료로 되돌립니다'
+          : '누르면 ' + esc(meta.name) + ' 업그레이드 완료로 체크합니다') + '">' +
+          '<input type="checkbox" data-upg-toggle="' + l.id + '"' + (st.done ? ' checked' : '') +
+            ' aria-label="' + esc('NO.' + String(l.no).padStart(3, '0') + ' ' + meta.name + ' 업그레이드 ' + (st.done ? '완료' : '미완료')) + '">' +
+          '<span class="upg-box" aria-hidden="true">' +
+            '<svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.4 8.4 3 3 6.2-6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '</span>' +
+        '</label>' +
+        '<span class="upg-no">NO.' + String(l.no).padStart(3, '0') + '</span>' +
+        '<div class="upg-main" data-open="' + l.id + '">' +
+          '<span class="upg-serial">' + esc(l.serial) + '</span>' +
+          '<span class="upg-sub">' + esc(l.location || '위치 미지정') + ' · ' + esc(LT.detailLabel(l)) + '</span>' +
+        '</div>' +
+        '<span class="upg-when">' + (when ? esc(when) : '<span class="dim">미체크</span>') + '</span>' +
+        '<span class="upg-state' + (st.done ? ' done' : '') + '">' + (st.done ? '완료' : '미완료') + '</span>' +
+      '</li>';
+    }).join('');
   }
 
   /* ---------------- export tab ---------------- */
@@ -4340,6 +4773,22 @@ LT.historyCategory = function (h) {
       '" type="button" role="tab" data-dtab="' + key + '" aria-selected="' + (state.drawerTab === key) + '">' +
       label + (count == null ? '' : ' <span class="d-tab-n">' + count + '</span>') + '</button>';
 
+    /* 업그레이드(체크리스트) — 하위 메뉴와 같은 저장값을 써서 어느 쪽에서 체크해도 동기화됩니다. */
+    const upgRows = LT.UPGRADE_TYPES.map((ut) => {
+      const st = LT.upgradeState(laser, ut.key);
+      return '<div class="d-upg-row">' +
+        '<label class="upg-check" title="' + esc(st.done ? '다시 누르면 미완료로 되돌립니다' : ut.name + ' 업그레이드 완료로 체크') + '">' +
+          '<input type="checkbox" data-upg-toggle="' + laser.id + '" data-upg-key="' + ut.key + '"' + (st.done ? ' checked' : '') +
+            ' aria-label="' + esc(ut.name + ' 업그레이드 ' + (st.done ? '완료' : '미완료')) + '">' +
+          '<span class="upg-box" aria-hidden="true">' +
+            '<svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.4 8.4 3 3 6.2-6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '</span>' +
+        '</label>' +
+        '<span class="d-upg-name">' + esc(ut.name) + ' 업그레이드</span>' +
+        '<span class="d-upg-when">' + (st.done ? esc(LT.fmtDateTime(st.at)) + ' 완료' : '미완료') + '</span>' +
+      '</div>';
+    }).join('');
+
     q('drawerContent').innerHTML =
       '<div class="d-shell">' +
         '<div class="d-head">' +
@@ -4430,6 +4879,12 @@ LT.historyCategory = function (h) {
                 '<span class="panel-note">현재 ' + LT.fmtHours(u.hours) + ' h</span>' +
               '</div>'
             : '<p class="panel-note d-hours-hint">출하·회수 날짜로 자동 산출 중입니다. 직접 누적은 출하 날짜가 없을 때만 사용합니다.</p>') +
+        '</section>' +
+
+        '<section class="d-section">' +
+          '<div class="d-section-head"><h3 class="d-section-title">업그레이드</h3>' +
+            '<span class="panel-note">체크 즉시 저장 · 이력 자동 기록</span></div>' +
+          '<div class="d-upg-list">' + upgRows + '</div>' +
         '</section>' +
 
           '</div>' +
@@ -4794,6 +5249,18 @@ LT.historyCategory = function (h) {
       const hcat = closest('[data-hcat]');
       if (hcat) { state.histCat = hcat.dataset.hcat; renderDrawer(); return; }
 
+      /* ---- 업그레이드 이력: 하위 메뉴 · 완료 필터 ---- */
+      const usub = closest('[data-upg-sub]');
+      if (usub) {
+        state.upgType = usub.dataset.upgSub;
+        state.upgFilter = '전체';
+        state.upgSearch = '';
+        renderUpgrades();
+        return;
+      }
+      const ufil = closest('[data-upg-filter]');
+      if (ufil) { state.upgFilter = ufil.dataset.upgFilter; renderUpgrades(); return; }
+
       if (closest('[data-stat]')) {
         const s = closest('[data-stat]').dataset.stat;
         state.status = s;
@@ -4958,6 +5425,27 @@ LT.historyCategory = function (h) {
         allCheck.indeterminate = !allCheck.checked && pageIds.some((x) => state.selected.has(x));
         return;
       }
+      if (t.dataset && t.dataset.upgToggle) {
+        const id = t.dataset.upgToggle;
+        const key = t.dataset.upgKey || state.upgType;
+        const res = LT.store.setUpgrade(id, key, t.checked);
+        if (!res.ok) {
+          LT.toast(res.message || '업그레이드 상태를 저장하지 못했습니다.', { type: 'danger' });
+          renderUpgrades();
+          return;
+        }
+        if (res.unchanged) return;
+        flashSave();
+        renderUpgrades();
+        if (state.view === 'dashboard') renderDashboard();
+        if (state.drawerId === id) renderDrawer();
+        const label = 'NO.' + String(res.laser.no).padStart(3, '0') + ' ' + LT.upgradeMeta(key).name;
+        LT.toast(res.state.done
+          ? label + ' 업그레이드 완료 · ' + LT.fmtDateTime(res.state.at) + ' (이력에 기록)'
+          : label + ' 업그레이드 완료를 해제했습니다 · 미완료로 되돌림');
+        return;
+      }
+      if (t.id === 'upgradeSortSelect') { state.upgSort = t.value; renderUpgrades(); return; }
       if (t.id === 'sortSelect') { state.sort = t.value; state.page = 1; renderTable(); return; }
       if (t.id === 'pageSizeSelect') { setPageSize(Number(t.value)); return; }
       if (t.id === 'settingsPageSize') { setPageSize(Number(t.value)); return; }
@@ -4980,6 +5468,11 @@ LT.historyCategory = function (h) {
         state.page = 1;
         q('searchClear').hidden = !t.value;
         renderTable();
+        return;
+      }
+      if (t.id === 'upgradeSearchInput') {
+        state.upgSearch = t.value;
+        renderUpgrades();
         return;
       }
       if (t.id === 'historySearchInput') {
@@ -5013,6 +5506,14 @@ LT.historyCategory = function (h) {
       state.hPage = 1;
       q('historySearchInput').value = '';
       renderHistory();
+    });
+
+    q('upgradeResetBtn').addEventListener('click', () => {
+      state.upgFilter = '전체';
+      state.upgSearch = '';
+      state.upgSort = 'noAsc';
+      renderUpgrades();
+      LT.toast('업그레이드 이력 필터를 초기화했습니다.');
     });
 
     q('globalAddBtn').addEventListener('click', () => openLaserForm(null));
