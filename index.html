@@ -4696,6 +4696,7 @@ LT.historyCategory = function (h) {
   function openStatusModal(laser, next) {
     if (!laser || !LT.STATUSES.includes(next) || laser.status === next) return null;
     const isShip = next === '출하';
+    const isDispose = next === '폐기';
     const today = LT.todayKST();
     const shipSlot = LT.shipSlotFor(laser);
     const returnSlot = LT.returnSlotFor(laser);
@@ -4704,20 +4705,28 @@ LT.historyCategory = function (h) {
       !!LT.normDate(laser.shipDate2) && !LT.normDate(laser.returnDate2);
     const hasDate = isShip || returnSlot > 0;
     const no = 'NO.' + String(laser.no).padStart(3, '0');
+    /* 폐기는 폐기 구역으로 모이므로 현재위치 기본값도 `폐기` 로 둡니다.
+       그 밖의 복귀는 현장 기본값인 `레이저팀`. */
     const locValue = isShip
       ? ''
-      : (returnSlot > 0 || laser.status === '출하' ? '레이저팀' : (laser.location || '레이저팀'));
+      : (isDispose
+        ? (laser.status === '출하' ? '폐기' : (laser.location || '폐기'))
+        : (returnSlot > 0 || laser.status === '출하' ? '레이저팀' : (laser.location || '레이저팀')));
+    /* 폐기는 사용시간을 멈출지가 아직 정해지지 않은 사항이라 날짜를 비워 둔 채 시작합니다. */
+    const defaultDate = isDispose ? '' : today;
     const locOptions = statusLocationSuggestions(isShip ? 'customer' : 'hq')
       .map((v) => '<option value="' + esc(v) + '"></option>').join('');
 
     const dateField = !hasDate
       ? '<p class="form-hint">진행 중인 출하 기간이 없어 날짜 없이 상태만 바뀝니다. 필요하면 상세의 날짜 입력에서 따로 넣을 수 있습니다.</p>'
       : '<div class="form-field"><label class="form-label" for="scDate">' + (isShip ? '출하일' : '회수일') + '</label>' +
-          '<input class="input" id="scDate" type="date" value="' + esc(today) + '">' +
+          '<input class="input" id="scDate" type="date" value="' + esc(defaultDate) + '">' +
           '<p class="form-hint">' + (isShip
             ? '출하일부터 오늘까지 사용시간이 자동 계산됩니다.'
-            : (returnSlot === 2 ? '2차 회수일로 기록됩니다. ' : '1차 회수일로 기록됩니다. ') +
-              '회수일을 넣으면 그 기간 사용시간이 확정됩니다.') + '</p></div>';
+            : (isDispose
+              ? '비우면 지금까지처럼 사용시간이 계속 자동 계산됩니다. 폐기 시점에 멈추려면 회수일을 넣으세요.'
+              : (returnSlot === 2 ? '2차 회수일로 기록됩니다. ' : '1차 회수일로 기록됩니다. ') +
+                '회수일을 넣으면 그 기간 사용시간이 확정됩니다.')) + '</p></div>';
 
     const slotField = isShip
       ? '<div class="form-field"><label class="form-label" for="scSlot">출하 차수</label>' +
@@ -4752,7 +4761,9 @@ LT.historyCategory = function (h) {
             '<datalist id="scLocList">' + locOptions + '</datalist>' +
             '<p class="form-hint">' + (isShip
               ? '출하 장비는 이 이름으로 고객사 구역에 모입니다.'
-              : '본사 룸(보관·점검 등)은 상태 이름으로 자동 분류되고, 이 칸은 위치 표기로 남습니다.') + '</p></div>' +
+              : (isDispose
+                ? '폐기 장비는 폐기 구역에 모입니다. 이 칸은 현재위치 표기로 남습니다.'
+                : '본사 룸(보관·점검 등)은 상태 이름으로 자동 분류되고, 이 칸은 위치 표기로 남습니다.')) + '</p></div>' +
           dateField +
           slotField +
         '</div>' +
