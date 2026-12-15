@@ -70,7 +70,8 @@
 }
 
 * { box-sizing: border-box; }
-html, body { height: 100%; }
+/* body 높이를 100%로 고정하면 sticky 상단바가 첫 화면(100vh)을 지나면 붙지 못하므로 min-height 로 둡니다. */
+html, body { min-height: 100%; }
 body {
   margin: 0;
   font-family: var(--font);
@@ -1643,6 +1644,290 @@ select.input {
   .upg-stat-val { font-size: 20px; }
   .upg-stat-bar { display: none; }
 }
+
+/* ==========================================================================
+   3.1.0 · 출장 — 집계(상단 고정 덧셈표 · 출장 기록) / 현황(장비 · 레이저 인스톨 1~4차)
+   ========================================================================== */
+.trip-pane { display: block; }
+.trip-filters { padding: 13px 16px; }
+.trip-range { display: inline-flex; align-items: center; gap: 6px; }
+.trip-range-label { font-size: 12px; color: var(--ink-3); }
+.trip-range .input { height: 34px; font-size: 12.5px; padding: 0 9px; width: 148px; }
+.trip-range-tilde { font-style: normal; color: var(--ink-4); }
+
+/* ---------- 상단 고정: 고객사 통합 파트 교체 덧셈표 ---------- */
+.trip-sum {
+  position: sticky;
+  /* 상단바 높이는 화면 폭에 따라 달라지므로(moveIndicator 가 실측해 넣음) 변수로 받습니다. */
+  top: var(--trip-sticky-top, calc(var(--topbar-h) + 10px));
+  z-index: 8;
+  margin-bottom: 14px;
+  padding: 15px 20px 16px;
+  max-height: calc(100vh - var(--trip-sticky-top, 74px) - 16px);
+  overflow: auto;
+  background: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(16, 24, 40, 0.05), 0 18px 40px -30px rgba(16, 24, 40, 0.5);
+}
+.trip-sum-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.trip-sum-total { display: flex; flex-direction: column; gap: 1px; }
+.trip-sum-lbl { font-size: 11.5px; font-weight: 580; color: var(--ink-3); letter-spacing: -0.01em; }
+.trip-sum-val { font-size: 30px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--accent-deep); }
+.trip-sum-val small { font-size: 12.5px; font-weight: 560; color: var(--ink-3); margin-left: 3px; letter-spacing: 0; }
+.trip-sum-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.trip-sum-scope {
+  font-size: 11px; font-weight: 640; color: var(--accent);
+  background: var(--accent-soft); padding: 3px 10px; border-radius: var(--r-pill);
+}
+.trip-sum-scope.is-filtered { color: #8A5A2B; background: rgba(181, 133, 68, 0.13); }
+.trip-sum-sub { font-size: 11.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.trip-tiles { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.trip-tile {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  padding: 6px 12px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--card-soft);
+}
+.trip-tile-name { font-size: 11.5px; font-weight: 560; color: var(--ink-2); white-space: nowrap; }
+.trip-tile-qty { font-size: 15px; font-weight: 680; font-variant-numeric: tabular-nums; color: var(--ink); }
+.trip-tile-qty small { font-size: 10px; font-weight: 520; color: var(--ink-3); margin-left: 1px; }
+.trip-tile.is-total { border-color: var(--accent-ring); background: var(--accent-soft); }
+.trip-tile.is-total .trip-tile-qty { color: var(--accent-deep); }
+.trip-tile.is-empty { border-style: dashed; color: var(--ink-3); }
+
+.trip-matrix-wrap { margin-top: 12px; overflow-x: auto; }
+.trip-matrix { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+.trip-matrix caption { caption-side: top; text-align: left; font-size: 11px; color: var(--ink-3); padding-bottom: 6px; }
+.trip-matrix th, .trip-matrix td { padding: 7px 11px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.trip-matrix thead th { font-size: 10.5px; font-weight: 620; color: var(--ink-3); background: var(--card-soft); letter-spacing: -0.01em; }
+.trip-matrix th:first-child, .trip-matrix td:first-child { position: sticky; left: 0; background: #fff; text-align: left; font-weight: 580; }
+.trip-matrix thead th:first-child { background: var(--card-soft); }
+.trip-matrix td { text-align: right; color: var(--ink-2); }
+.trip-matrix td.is-zero { color: var(--ink-4); }
+.trip-matrix .is-rowsum { font-weight: 680; color: var(--ink); background: rgba(74, 114, 174, 0.045); }
+.trip-matrix tfoot th, .trip-matrix tfoot td { border-top: 1.5px solid var(--line-strong); border-bottom: 0; font-weight: 680; color: var(--ink); background: rgba(74, 114, 174, 0.06); }
+.trip-matrix tfoot th:first-child { background: rgba(74, 114, 174, 0.06); }
+.trip-matrix .is-grand { color: var(--accent-deep); }
+
+/* ---------- 목록 카드 ---------- */
+.trip-card { padding: 0; overflow: hidden; }
+.trip-meta {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 20px; border-bottom: 1px solid var(--line);
+  font-size: 12.5px; color: var(--ink-2); flex-wrap: wrap;
+}
+.trip-meta b { color: var(--ink); font-weight: 640; }
+.trip-meta-right { font-size: 11.5px; color: var(--ink-3); }
+.trip-table-wrap { overflow-x: auto; }
+.trip-table { width: 100%; border-collapse: collapse; min-width: 760px; }
+.trip-table th {
+  padding: 9px 14px; text-align: left; white-space: nowrap;
+  font-size: 11px; font-weight: 620; color: var(--ink-3); letter-spacing: -0.01em;
+  background: var(--card-soft); border-bottom: 1px solid var(--line);
+}
+.trip-table td { padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: middle; }
+.trip-table tbody tr.t-row { cursor: pointer; transition: background 0.14s ease; }
+.trip-table tbody tr.t-row:hover { background: #F8F9FB; }
+.trip-table tbody tr:last-child td { border-bottom: 0; }
+.trip-table th.t-qty, .trip-table td.t-qty { width: 88px; text-align: right; }
+.trip-table th.t-hours, .trip-table td.t-hours { width: 128px; text-align: right; }
+.trip-table th.t-act, .trip-table td.t-act { width: 74px; }
+.trip-table td.t-date { color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.trip-table td.t-qty { font-weight: 680; color: var(--ink); font-variant-numeric: tabular-nums; }
+.trip-table td.t-qty small { font-size: 10.5px; font-weight: 520; color: var(--ink-3); margin-left: 1px; }
+.trip-cust { font-weight: 620; color: var(--ink); }
+.trip-crew { display: flex; flex-wrap: wrap; gap: 4px; }
+.trip-crew-chip {
+  font-size: 11px; color: var(--ink-2); background: rgba(20, 24, 33, 0.05);
+  padding: 2px 8px; border-radius: var(--r-pill); white-space: nowrap;
+}
+.trip-part-chip {
+  display: inline-block; font-size: 11.5px; font-weight: 600; color: var(--accent-deep);
+  background: var(--accent-soft); padding: 3px 10px; border-radius: var(--r-pill); white-space: nowrap;
+}
+.trip-table td.t-note { font-size: 11.5px; color: var(--ink-3); }
+.t-note-lbl { display: none; }
+.trip-sample-badge {
+  display: inline-block; margin-left: 6px; vertical-align: 1px;
+  font-size: 9.5px; font-weight: 620; letter-spacing: 0.02em;
+  color: #8A5A2B; background: rgba(181, 133, 68, 0.14);
+  padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+}
+.trip-foot { padding: 11px 20px 13px; border-top: 1px solid var(--line); }
+.trip-empty { padding: 46px 20px; text-align: center; }
+.trip-empty .empty-title { font-size: 13.5px; }
+
+/* ---------- 현황: 장비 · 레이저 시리얼 ---------- */
+.trip-table td.t-eq { min-width: 0; }
+.trip-eq-no, .trip-eq-serial { display: block; }
+.trip-eq-no { font-size: 12px; font-weight: 640; color: var(--ink); }
+.trip-eq-serial { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); letter-spacing: -0.01em; }
+.trip-laser-btn {
+  border: 0; background: none; padding: 0; text-align: left; cursor: pointer;
+  display: inline-flex; flex-direction: column; gap: 3px; align-items: flex-start;
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--accent-deep);
+  text-decoration: underline; text-decoration-color: rgba(74, 114, 174, 0.35); text-underline-offset: 3px;
+}
+.trip-laser-btn:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.trip-laser-btn .trip-laser-hint {
+  text-decoration: none; font-family: var(--font); font-size: 10px; font-weight: 520;
+  line-height: 1.35; color: var(--ink-3);
+}
+.trip-inst-chips { display: flex; align-items: center; gap: 4px; }
+.trip-inst-chip {
+  width: 17px; height: 17px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 9.5px; font-weight: 640; font-variant-numeric: tabular-nums;
+  background: rgba(20, 24, 33, 0.05); color: var(--ink-3);
+}
+.trip-inst-chip.is-on { background: rgba(74, 114, 174, 0.14); color: var(--accent-deep); }
+.trip-inst-chip.is-current { background: rgba(47, 125, 107, 0.16); color: #2F7D6B; }
+.trip-inst-total { font-size: 11px; color: var(--ink-3); margin-left: 4px; white-space: nowrap; }
+.trip-hours-val { font-size: 15px; font-weight: 680; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.trip-hours-val small { font-size: 10.5px; font-weight: 520; color: var(--ink-3); margin-left: 2px; }
+.trip-hours-sub { display: block; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.trip-hours-sub.is-open { color: #2F7D6B; font-weight: 560; }
+
+/* ---------- 현황: 펼침 인스톨 패널 (1~4번째) ---------- */
+.trip-table tbody tr.t-install-row { cursor: default; }
+.trip-table tbody tr.t-install-row:hover { background: transparent; }
+.trip-table tbody tr.t-install-row > td { padding: 0; border-bottom: 1px solid var(--line); background: #F6F8FC; }
+.trip-install { padding: 15px 18px 18px; }
+.trip-install-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.trip-install-title { font-size: 13px; font-weight: 660; color: var(--ink); }
+.trip-install-title span { font-family: var(--mono); color: var(--accent-deep); }
+.trip-install-sub { font-size: 11.5px; color: var(--ink-3); }
+.trip-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.trip-slot {
+  display: flex; flex-direction: column; gap: 3px; min-width: 0;
+  padding: 11px 12px 12px; border-radius: 14px;
+  border: 1px solid var(--line); background: #fff;
+}
+.trip-slot.is-current { border-color: rgba(47, 125, 107, 0.4); box-shadow: 0 0 0 3px rgba(47, 125, 107, 0.07); }
+.trip-slot.is-empty { border-style: dashed; background: rgba(255, 255, 255, 0.45); }
+.trip-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.trip-slot-badge { font-size: 10.5px; font-weight: 680; color: var(--accent); letter-spacing: 0.01em; }
+.trip-slot.is-current .trip-slot-badge { color: #2F7D6B; }
+.trip-slot.is-empty .trip-slot-badge { color: var(--ink-4); }
+.trip-slot-now {
+  font-size: 9.5px; font-weight: 640; color: #2F7D6B;
+  background: rgba(47, 125, 107, 0.13); padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+}
+.trip-slot-serial { font-family: var(--mono); font-size: 12.5px; font-weight: 620; letter-spacing: -0.01em; word-break: break-all; color: var(--ink); }
+.trip-slot.is-empty .trip-slot-serial { font-family: var(--font); font-weight: 520; color: var(--ink-4); font-size: 12px; }
+.trip-slot-meta { font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.trip-slot-hours { font-size: 12px; font-weight: 620; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.trip-slot-hours.is-open { color: #2F7D6B; }
+.trip-slot-note { font-size: 10.5px; color: var(--ink-3); }
+.trip-install-foot { display: flex; justify-content: flex-end; margin-top: 11px; }
+
+@media (max-width: 900px) {
+  .trip-sum { max-height: calc(100vh - var(--trip-sticky-top, 116px) - 14px); padding: 13px 15px 14px; }
+  .trip-sum-val { font-size: 26px; }
+  .trip-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .trip-table-wrap { overflow: visible; }
+  .trip-table { display: block; min-width: 0; }
+  .trip-table thead { display: none; }
+  .trip-table tbody { display: block; }
+  .trip-table tbody tr.t-row {
+    display: grid; gap: 5px 10px; align-items: start;
+    padding: 13px 14px; margin-bottom: 10px;
+    background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--sh-1);
+  }
+  #tripRecordTable tbody tr.t-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date qty"
+      "cust cust"
+      "crew crew"
+      "part part"
+      "note note"
+      "act act";
+  }
+  #tripSiteTable tbody tr.t-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "cust inst"
+      "eq eq"
+      "laser hours"
+      "note note"
+      "act act";
+  }
+  .trip-table tbody tr.t-row:hover { background: #fff; }
+  .trip-table tbody td { padding: 0; border: 0; font-size: 12.5px; }
+  .trip-table td.t-date { grid-area: date; font-size: 11px; letter-spacing: 0.01em; }
+  .trip-table td.t-cust { grid-area: cust; font-size: 14px; }
+  .trip-table td.t-crew { grid-area: crew; }
+  .trip-table td.t-part { grid-area: part; }
+  .trip-table td.t-qty { grid-area: qty; justify-self: end; align-self: center; width: auto; }
+  .trip-table td.t-note { grid-area: note; }
+  .trip-table td.t-act { grid-area: act; justify-self: end; width: auto; }
+  .trip-table td.t-eq { grid-area: eq; }
+  .trip-table td.t-laser { grid-area: laser; }
+  .trip-table td.t-inst { grid-area: inst; justify-self: end; }
+  .trip-table td.t-hours { grid-area: hours; justify-self: end; text-align: right; width: auto; }
+  .trip-table td.t-note { font-size: 11px; }
+  .trip-table td.t-note .t-note-lbl { display: inline; margin-right: 4px; color: var(--ink-4); font-size: 10.5px; }
+  .trip-inst-chips { justify-content: flex-end; }
+  .trip-table tbody tr.t-install-row { display: block; margin: -6px 0 10px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: #F6F8FC; }
+  .trip-table tbody tr.t-install-row > td { display: block; padding: 0; border: 0; }
+  .trip-install { padding: 13px 13px 15px; }
+  .trip-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .trip-meta { padding: 12px 14px; }
+  .trip-meta-right { display: none; }
+  .trip-foot { padding: 10px 14px 12px; }
+  .trip-range { width: 100%; }
+  .trip-range .input { flex: 1; width: auto; }
+}
+@media (max-width: 480px) {
+  .trip-sum { padding: 12px 13px 13px; }
+  .trip-sum-head { gap: 8px; }
+  .trip-sum-val { font-size: 24px; }
+  .trip-sum-sub { font-size: 10.5px; }
+  .trip-tile { padding: 5px 10px; gap: 5px; }
+  .trip-tile-qty { font-size: 13.5px; }
+  .trip-slots { grid-template-columns: 1fr; }
+  .trip-matrix th, .trip-matrix td { padding: 6px 8px; font-size: 11.5px; }
+}
+
+/* ---------- 출장 입력 모달 — 파트 칩 · 인스톨 슬롯 1~4 ---------- */
+.trip-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.trip-chip {
+  border: 1px solid var(--line); background: var(--card-soft); color: var(--ink-2);
+  font-size: 11px; padding: 4px 10px; border-radius: var(--r-pill); cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+.trip-chip:hover { border-color: var(--accent); color: var(--accent); }
+.trip-slot-form {
+  margin-top: 14px; padding: 12px 13px 13px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card-soft);
+}
+.trip-slot-form-title {
+  font-size: 12px; font-weight: 640; color: var(--ink); margin-bottom: 9px;
+}
+.trip-slot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+@media (max-width: 900px) {
+  .trip-slot-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .trip-slot-grid { grid-template-columns: 1fr; }
+  .trip-slot-form { padding: 11px 11px 12px; }
+}
+.trip-matrix-toggle {
+  border: 0; background: none; padding: 2px 0 0; cursor: pointer;
+  font-size: 10.5px; font-weight: 560; color: var(--ink-3);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.trip-matrix-toggle:hover { color: var(--accent); }
+
+/* 출장 필터 — 좁은 화면에서 '정렬' 같은 라벨이 세로로 쪼개지지 않도록 */
+.trip-filters .select-field > span { white-space: nowrap; flex-shrink: 0; }
+@media (max-width: 640px) {
+  .trip-filters .select-field { flex: 1 1 calc(50% - 5px); min-width: 0; }
+  .trip-filters .select-field select { flex: 1 1 auto; min-width: 0; }
+}
 </style>
 </head>
 <body>
@@ -1666,6 +1951,9 @@ select.input {
       <button class="tab" data-tab="history" type="button">이력 관리</button>
       <button class="tab" data-tab="upgrades" type="button">
         <span class="tab-txt">업그레이드 이력</span><span class="tab-txt-short">업그레이드</span>
+      </button>
+      <button class="tab" data-tab="trip" type="button">
+        <span class="tab-txt">출장</span>
       </button>
       <button class="tab" data-tab="map" type="button">
         <svg class="tab-pin" viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><path d="M8 14s4.4-4.3 4.4-7.2a4.4 4.4 0 1 0-8.8 0C3.6 9.7 8 14 8 14Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="6.7" r="1.5" fill="currentColor"/></svg>
@@ -1914,6 +2202,129 @@ select.input {
     </div>
   </section>
 
+  <!-- ============ 출장 · 집계 / 현황 ============ -->
+  <section class="view" id="view-trip" hidden>
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">출장 관리</p>
+        <h1 class="page-title">출장</h1>
+        <p class="page-sub"><strong>집계</strong>는 언제 · 어느 고객사에서 · 누가 · 어떤 파트를 몇 번 교체했는지 더해 보여 주고, <strong>현황</strong>은 지금 어느 자리(장비)에 어떤 레이저가 몇 시간째 운용 중인지 보여 줍니다.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-quiet" type="button" id="tripClearSampleBtn" hidden>샘플 비우기</button>
+        <button class="btn btn-primary" type="button" id="tripAddBtn">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span id="tripAddBtnText">출장 기록 추가</span>
+        </button>
+      </div>
+    </div>
+
+    <nav class="subtabs" id="tripSubtabs" role="tablist" aria-label="출장 항목"></nav>
+
+    <!-- ---------- 출장 > 집계 ---------- -->
+    <div class="trip-pane" id="tripPaneAgg">
+      <!-- 상단 고정: 고객사 통합 파트 교체 덧셈표 -->
+      <section class="card trip-sum" id="tripSummary" aria-label="고객사 통합 파트 교체 덧셈표"></section>
+
+      <div class="toolbar card trip-filters">
+        <div class="toolbar-row">
+          <label class="select-field">
+            <span>고객사</span>
+            <select id="tripCustomerSelect" aria-label="고객사 필터"></select>
+          </label>
+          <div class="trip-range">
+            <span class="trip-range-label">기간</span>
+            <input class="input" id="tripFromInput" type="date" aria-label="시작일">
+            <em class="trip-range-tilde">~</em>
+            <input class="input" id="tripToInput" type="date" aria-label="종료일">
+          </div>
+          <div class="search-field">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.1 3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="tripSearchInput" type="search" placeholder="고객사, 파트, 출장 인원, 비고 검색" autocomplete="off">
+          </div>
+          <button class="btn btn-quiet" type="button" id="tripResetBtn">필터 초기화</button>
+        </div>
+      </div>
+
+      <section class="card trip-card">
+        <div class="trip-meta">
+          <span id="tripCountText">출장 0건</span>
+          <span class="trip-meta-right dim" id="tripCountNote"></span>
+        </div>
+        <div class="trip-table-wrap">
+          <table class="trip-table" id="tripRecordTable">
+            <thead>
+              <tr>
+                <th class="t-date">날짜</th>
+                <th class="t-cust">고객사</th>
+                <th class="t-crew">출장 인원</th>
+                <th class="t-part">교체 파트</th>
+                <th class="t-qty">교체 횟수</th>
+                <th class="t-note">비고</th>
+                <th class="t-act"></th>
+              </tr>
+            </thead>
+            <tbody id="tripRecordBody"></tbody>
+          </table>
+        </div>
+        <div class="trip-foot">
+          <p class="foot-note">행을 누르면 수정·삭제할 수 있습니다. 교체 횟수는 파트별로 더해져 위 덧셈표에 바로 반영되고, 모든 변경은 이 브라우저에 자동 저장되며 설정의 JSON 백업에 함께 담깁니다.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- ---------- 출장 > 현황 ---------- -->
+    <div class="trip-pane" id="tripPaneLive" hidden>
+      <div class="toolbar card trip-filters">
+        <div class="toolbar-row">
+          <label class="select-field">
+            <span>고객사</span>
+            <select id="tripLiveCustomerSelect" aria-label="고객사 필터"></select>
+          </label>
+          <label class="select-field">
+            <span>정렬</span>
+            <select id="tripLiveSortSelect">
+              <option value="hoursDesc">운용시간 높은순</option>
+              <option value="customer">고객사순</option>
+              <option value="recent">최근 인스톨순</option>
+            </select>
+          </label>
+          <div class="search-field">
+            <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.4 10.4 3.1 3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="tripLiveSearchInput" type="search" placeholder="고객사, 장비번호, 장비·레이저 시리얼" autocomplete="off">
+          </div>
+          <button class="btn btn-quiet" type="button" id="tripLiveResetBtn">필터 초기화</button>
+        </div>
+      </div>
+
+      <section class="card trip-card">
+        <div class="trip-meta">
+          <span id="tripLiveCountText">장비 0대</span>
+          <span class="trip-meta-right dim">레이저 시리얼을 누르면 1~4번째 인스톨 이력이 펼쳐집니다</span>
+        </div>
+        <div class="trip-table-wrap">
+          <table class="trip-table trip-live-table" id="tripSiteTable">
+            <thead>
+              <tr>
+                <th class="t-cust">고객사</th>
+                <th class="t-eq">장비 (번호 · 시리얼)</th>
+                <th class="t-laser">레이저 시리얼</th>
+                <th class="t-inst">인스톨</th>
+                <th class="t-hours">운용시간</th>
+                <th class="t-note">비고</th>
+                <th class="t-act"></th>
+              </tr>
+            </thead>
+            <tbody id="tripSiteBody"></tbody>
+          </table>
+        </div>
+        <div class="trip-foot">
+          <p class="foot-note">운용시간은 현재 인스톨일부터 오늘까지를 24시간 × 일수로 계산합니다(레이저 관리의 사용시간과 같은 규칙). 인스톨 1~4번째 슬롯은 장비를 눌러 수정할 수 있고, 각 차수의 레이저 시리얼 · 인스톨일 · 종료일 · 비고가 함께 남습니다.</p>
+        </div>
+      </section>
+    </div>
+  </section>
+
   <!-- ============ 업그레이드 이력 ============ -->
   <section class="view" id="view-upgrades" hidden>
     <div class="page-head">
@@ -2057,7 +2468,7 @@ select.input {
             <button class="btn" type="button" id="restoreBtn">파일 선택</button>
           </div>
         </div>
-        <p class="panel-hint">백업 파일(.json)에는 레이저·이력·휴지통·설정이 모두 담깁니다. 내보낸 엑셀과 별개로 원본 데이터를 그대로 보존합니다.</p>
+        <p class="panel-hint">백업 파일(.json)에는 레이저·이력·휴지통·출장(집계·현황)·설정이 모두 담깁니다. 내보낸 엑셀과 별개로 원본 데이터를 그대로 보존합니다.</p>
       </section>
 
       <section class="card panel">
@@ -2101,7 +2512,7 @@ select.input {
         <div class="setting-row">
           <div>
             <p class="setting-name">초기 데이터로 초기화</p>
-            <p class="setting-sub">현재 데이터를 모두 지우고 ESL100 85대 초기 데이터로 되돌립니다.</p>
+            <p class="setting-sub">현재 레이저·이력·휴지통 데이터를 모두 지우고 ESL100 85대 초기 데이터로 되돌립니다. 출장(집계·현황)도 샘플 상태로 돌아갑니다.</p>
           </div>
           <button class="btn btn-danger-quiet" type="button" id="resetBtn">초기화</button>
         </div>
@@ -2112,10 +2523,10 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>3.0.7 · Phase 10 · 덤퍼 완료일·장소 입력 · 엑셀 Dumper 열 · 상태↔출하·회수 연동</dd></div>
+          <div><dt>버전</dt><dd>3.1.0 · Phase 11 · 출장(집계 · 현황) · 인스톨 1~4차</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
-          <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 설정</dd></div>
+          <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 출장(집계·현황) · 설정</dd></div>
         </dl>
       </section>
     </div>
@@ -2172,7 +2583,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.0.7';
+LT.APP_VERSION = '3.1.0';
 LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
 
 LT.STATUS_META = {
@@ -2870,6 +3281,8 @@ LT.sample = (function () {
       nextMapUid: lasers.length + 1,
       lasers: lasers,
       trash: [],
+      /* 출장(집계 · 현황) 기초 틀 샘플 — 실데이터를 받으면 records / sites 만 교체하면 됩니다. */
+      trips: LT.tripSeed(),
       settings: { operator: '관리자', pageSize: 10, lastBackupAt: '' }
     };
   }
@@ -3100,6 +3513,323 @@ LT.applyPatchDumper20261209 = function (db) {
   return touched.length ? touched : false;
 };
 
+/* ==========================================================================
+   출장 (TRIP) — 집계 · 현황   (v3.1.0 기초 틀)
+   --------------------------------------------------------------------------
+   · 집계(trips.records) : 언제 · 어디(고객사) · 누가(출장 인원) · 어떤 파트를 · 몇 번 교체했는지
+   · 현황(trips.sites)    : 고객사 · 장비(번호/시리얼) · 그 자리에 투입된 레이저(최대 4번째 인스톨)
+   실데이터를 받으면 records / sites 배열만 갈아끼우면 되도록 화면·저장과 분리해 둡니다.
+   샘플은 sample: true 로 표시되어 화면에 [샘플] 배지가 붙고, 한 번에 지울 수 있습니다.
+   두 배열 모두 db 안에 있어 JSON 백업·복원에 그대로 함께 담깁니다.
+   ========================================================================== */
+LT.TRIP_MAX_INSTALL = 4;
+/* 파트 제안 목록 — 실제 데이터를 받으면 그대로 늘리거나 줄이면 됩니다(입력은 자유 텍스트). */
+LT.TRIP_PARTS = ['덤퍼', '레이저 헤드', '윈도우', '챔버', '광학계', '컨트롤러'];
+LT.TRIP_PARTS_ORDER = LT.TRIP_PARTS.reduce(function (m, p, i) { m[p] = i; return m; }, {});
+
+LT.TRIP_SEED_RECORDS = [
+  { date: '2026-11-05', customer: 'ASEK', crew: '김민준, 박성호', part: '덤퍼', qty: 1, note: 'NO.066 덤퍼 교체' },
+  { date: '2026-12-02', customer: 'SJ-Semi', crew: '이정훈', part: '덤퍼', qty: 2, note: 'NO.064 · NO.067 교체' },
+  { date: '2026-12-03', customer: 'EO 1층', crew: '김민준, 최현우', part: '덤퍼', qty: 3, note: 'NO.079 · 083 · 085 업그레이드' },
+  { date: '2026-11-18', customer: '삼성', crew: '박성호', part: '레이저 헤드', qty: 1, note: '빔 프로파일 재측정 후 교체' },
+  { date: '2026-12-09', customer: 'ATK5', crew: '이정훈, 최현우', part: '윈도우', qty: 2, note: '보호 윈도우 2매' },
+  { date: '2026-12-11', customer: 'SCK', crew: '김민준', part: '챔버', qty: 1, note: '가스 누설 점검 후 교체' }
+];
+
+LT.TRIP_SEED_SITES = [
+  {
+    customer: '삼성', equipmentNo: '12', equipmentSerial: 'ESM-2412-012', note: '3라인',
+    installs: [
+      { seq: 1, laserSerial: 'LSH2403A41A5', installDate: '2025-03-04', endDate: '2025-11-20', note: '초기 인스톨' },
+      { seq: 2, laserSerial: 'LSH2502A52A3', installDate: '2025-11-21', endDate: '2026-06-10', note: '출력 저하로 교체' },
+      { seq: 3, laserSerial: 'LSH2601A77A2', installDate: '2026-06-11', endDate: '', note: '현재 운용' }
+    ]
+  },
+  {
+    customer: 'ATK5', equipmentNo: '05', equipmentSerial: 'ESM-2308-005', note: '',
+    installs: [
+      { seq: 1, laserSerial: 'LSH2312A36A1', installDate: '2024-09-02', endDate: '2025-09-30', note: '' },
+      { seq: 2, laserSerial: 'LSH2509A73A4', installDate: '2025-10-01', endDate: '', note: '윈도우 교체 후 재인스톨' }
+    ]
+  },
+  {
+    customer: 'SCK', equipmentNo: '21', equipmentSerial: 'ESM-2505-021', note: '2동',
+    installs: [
+      { seq: 1, laserSerial: 'LSH2401A15A2', installDate: '2024-01-15', endDate: '2024-10-30', note: '' },
+      { seq: 2, laserSerial: 'LSH2410A48A4', installDate: '2024-10-31', endDate: '2025-05-12', note: '정기 교체' },
+      { seq: 3, laserSerial: 'LSH2505A60A1', installDate: '2025-05-13', endDate: '2026-02-27', note: '' },
+      { seq: 4, laserSerial: 'LSH2602A81A3', installDate: '2026-02-28', endDate: '', note: '4번째 인스톨 · 운용 중' }
+    ]
+  },
+  {
+    customer: 'SJ-Semi', equipmentNo: '08', equipmentSerial: 'ESM-2601-008', note: '신규 설치',
+    installs: [
+      { seq: 1, laserSerial: 'LSH2601A64A2', installDate: '2026-01-12', endDate: '', note: '1번째 인스톨' }
+    ]
+  }
+];
+
+/* 출장 인원 문자열 — 배열로 넘어와도 '이름, 이름' 으로 저장합니다. */
+LT.tripCrewText = function (v) {
+  if (Array.isArray(v)) {
+    return v.map(function (x) { return String(x == null ? '' : x).trim(); })
+      .filter(Boolean).join(', ');
+  }
+  return String(v == null ? '' : v).trim().replace(/\s*,\s*/g, ', ').replace(/\s{2,}/g, ' ');
+};
+LT.tripCrewList = function (v) {
+  return LT.tripCrewText(v).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+};
+
+LT.normalizeTripRecord = function (raw) {
+  const r = raw || {};
+  return {
+    id: String(r.id || LT.uid('trip')),
+    date: LT.normDate(r.date) || '',
+    customer: String(r.customer == null ? '' : r.customer).trim(),
+    crew: LT.tripCrewText(r.crew),
+    part: String(r.part == null ? '' : r.part).trim(),
+    qty: Math.max(0, Math.round(Number(r.qty) || 0)),
+    note: String(r.note == null ? '' : r.note).trim(),
+    sample: !!r.sample,
+    createdAt: r.createdAt || new Date().toISOString(),
+    updatedAt: r.updatedAt || r.createdAt || new Date().toISOString()
+  };
+};
+
+/* 인스톨 슬롯 1~4 — 빈 슬롯도 자리를 지켜 화면에서 1·2·3·4번째를 항상 같은 순서로 보여 줍니다. */
+LT.normalizeTripInstalls = function (raw) {
+  const out = [];
+  const list = Array.isArray(raw) ? raw : [];
+  for (let seq = 1; seq <= LT.TRIP_MAX_INSTALL; seq++) {
+    const hit = list.find(function (x) { return x && Number(x.seq) === seq; }) ||
+      list.find(function (x, i) { return x && x.seq == null && i === seq - 1; }) || {};
+    out.push({
+      seq: seq,
+      laserSerial: String(hit.laserSerial == null ? '' : hit.laserSerial).trim(),
+      installDate: LT.normDate(hit.installDate) || '',
+      endDate: LT.normDate(hit.endDate) || '',
+      note: String(hit.note == null ? '' : hit.note).trim()
+    });
+  }
+  return out;
+};
+
+LT.normalizeTripSite = function (raw) {
+  const s = raw || {};
+  return {
+    id: String(s.id || LT.uid('site')),
+    customer: String(s.customer == null ? '' : s.customer).trim(),
+    equipmentNo: String(s.equipmentNo == null ? '' : s.equipmentNo).trim(),
+    equipmentSerial: String(s.equipmentSerial == null ? '' : s.equipmentSerial).trim(),
+    note: String(s.note == null ? '' : s.note).trim(),
+    sample: !!s.sample,
+    installs: LT.normalizeTripInstalls(s.installs),
+    createdAt: s.createdAt || new Date().toISOString(),
+    updatedAt: s.updatedAt || s.createdAt || new Date().toISOString()
+  };
+};
+
+LT.tripEmpty = function () {
+  return { version: 1, records: [], sites: [] };
+};
+/* 새 브라우저·초기화·복원 시 쓰는 샘플 세트 — 모든 행에 sample:true 를 남깁니다. */
+LT.tripSeed = function () {
+  const at = new Date().toISOString();
+  return {
+    version: 1,
+    records: LT.TRIP_SEED_RECORDS.map(function (r) {
+      return LT.normalizeTripRecord(Object.assign({}, r, { sample: true, createdAt: at, updatedAt: at }));
+    }),
+    sites: LT.TRIP_SEED_SITES.map(function (s) {
+      return LT.normalizeTripSite(Object.assign({}, s, { sample: true, createdAt: at, updatedAt: at }));
+    })
+  };
+};
+LT.normalizeTrips = function (raw) {
+  if (!raw || (typeof raw !== 'object')) return LT.tripSeed();
+  return {
+    version: 1,
+    records: (Array.isArray(raw.records) ? raw.records : []).map(LT.normalizeTripRecord),
+    sites: (Array.isArray(raw.sites) ? raw.sites : []).map(LT.normalizeTripSite)
+  };
+};
+
+/* ---- 인스톨 슬롯 계산 ----------------------------------------------------
+   · 채워진 슬롯 : 레이저 시리얼이 있는 슬롯
+   · 운용 중     : 채워져 있고 종료일이 비어 있는 슬롯 (여러 개면 가장 뒤 차수)
+   · 운용시간    : 인스톨일 ~ (종료일 또는 오늘) 일수 × 24h — 앱의 기존 사용시간 규칙과 동일 */
+LT.tripInstallInfo = function (inst, today) {
+  inst = inst || {};
+  const t = today || LT.todayKST();
+  const filled = !!String(inst.laserSerial || '').trim();
+  const start = LT.normDate(inst.installDate) || '';
+  const end = LT.normDate(inst.endDate) || '';
+  const open = filled && !end;
+  let days = 0;
+  let invalid = false;
+  if (start) {
+    if (end && end < start) invalid = true;
+    else days = Math.max(0, LT.daysBetween(start, end || t));
+  }
+  return {
+    seq: Number(inst.seq) || 0,
+    filled: filled,
+    laserSerial: String(inst.laserSerial || '').trim(),
+    installDate: start,
+    endDate: end,
+    note: String(inst.note || '').trim(),
+    open: open,
+    invalid: invalid,
+    days: days,
+    hours: invalid ? 0 : days * 24,
+    start: start,
+    end: open ? '' : end
+  };
+};
+LT.tripInstallSlots = function (site, today) {
+  const list = LT.normalizeTripInstalls(site && site.installs);
+  return list.map(function (i) { return LT.tripInstallInfo(i, today); });
+};
+LT.tripCurrentInstall = function (site, today) {
+  const slots = LT.tripInstallSlots(site, today);
+  const open = slots.filter(function (s) { return s.filled && s.open; });
+  if (open.length) return open[open.length - 1];
+  const filled = slots.filter(function (s) { return s.filled; });
+  return filled.length ? filled[filled.length - 1] : null;
+};
+/* 이 자리에 지금까지 몇 번째 레이저까지 들어갔는지 */
+LT.tripInstallCount = function (site, today) {
+  return LT.tripInstallSlots(site, today).filter(function (s) { return s.filled; }).length;
+};
+LT.tripSiteHours = function (site, today) {
+  const cur = LT.tripCurrentInstall(site, today);
+  return cur ? cur.hours : 0;
+};
+LT.tripInstallCaption = function (info) {
+  if (!info || !info.filled) return '';
+  if (info.invalid) return '종료일(' + info.endDate + ')이 인스톨일(' + info.installDate + ')보다 빠름';
+  if (!info.installDate) return '인스톨일 미입력';
+  if (info.open) return info.installDate + ' ~ 운용 중 · ' + info.days + '일째';
+  return info.installDate + ' ~ ' + info.endDate + ' · ' + info.days + '일';
+};
+
+/* ---- 집계(덧셈표) -------------------------------------------------------
+   고객사 × 파트 교체 횟수를 한 번에 더해, 파트별 합계 · 고객사별 합계 · 총합을 냅니다.
+   파트 순서는 제안 목록(LT.TRIP_PARTS) 순서를 먼저 따르고, 목록에 없는 파트는 이름순으로 뒤에 붙습니다. */
+LT.tripPartOrder = function (name) {
+  const i = LT.TRIP_PARTS_ORDER[name];
+  return i == null ? 999 : i;
+};
+LT.tripAggregate = function (records) {
+  const list = (Array.isArray(records) ? records : []).filter(function (r) {
+    return r && String(r.part || '').trim() && String(r.customer || '').trim();
+  });
+  const custMap = {};
+  const partMap = {};
+  let total = 0;
+  list.forEach(function (r) {
+    const qty = Math.max(0, Math.round(Number(r.qty) || 0));
+    const cName = String(r.customer).trim();
+    const pName = String(r.part).trim();
+    total += qty;
+    const c = (custMap[cName] = custMap[cName] || { name: cName, qty: 0, entries: 0, parts: {} });
+    c.qty += qty; c.entries += 1;
+    c.parts[pName] = (c.parts[pName] || 0) + qty;
+    const p = (partMap[pName] = partMap[pName] || { name: pName, qty: 0, entries: 0, customers: {} });
+    p.qty += qty; p.entries += 1;
+    p.customers[cName] = (p.customers[cName] || 0) + qty;
+  });
+  const customers = Object.keys(custMap).map(function (k) { return custMap[k]; })
+    .sort(function (a, b) { return b.qty - a.qty || a.name.localeCompare(b.name, 'ko'); });
+  const parts = Object.keys(partMap).map(function (k) { return partMap[k]; })
+    .sort(function (a, b) {
+      const oa = LT.tripPartOrder(a.name);
+      const ob = LT.tripPartOrder(b.name);
+      if (oa !== ob) return oa - ob;
+      return a.name.localeCompare(b.name, 'ko');
+    });
+  return {
+    entries: list.length,
+    total: total,
+    grand: total,
+    customers: customers,
+    parts: parts,
+    customerCount: customers.length,
+    partCount: parts.length,
+    /* 고객사 × 파트 합계 행렬 — 표에서 cell(part, customer) 로 바로 꺼내 씁니다. */
+    cell: function (part, customer) {
+      const p = partMap[String(part).trim()];
+      return p ? (p.customers[String(customer).trim()] || 0) : 0;
+    }
+  };
+};
+/* ---- 인스톨 슬롯 검증 ----------------------------------------------------
+   · 1번째부터 차례로 채웁니다(중간 빈 칸 금지)
+   · 채운 슬롯은 인스톨일 필수, 종료일이 있으면 인스톨일보다 빠를 수 없음
+   · 같은 자리에 같은 레이저 시리얼을 두 번 넣을 수 없음
+   · 앞 차수가 운용 중(종료일 없음)이면 뒤 차수를 넣을 수 없음 */
+LT.tripValidateInstalls = function (installs) {
+  const list = LT.normalizeTripInstalls(installs);
+  let lastFilled = 0;
+  list.forEach(function (s) { if (s.laserSerial) lastFilled = Math.max(lastFilled, s.seq); });
+  const seen = {};
+  for (let seq = 1; seq <= LT.TRIP_MAX_INSTALL; seq++) {
+    const s = list[seq - 1];
+    const filled = !!s.laserSerial;
+    if (filled && seq > lastFilled) lastFilled = seq;
+    if (!filled) {
+      if (seq < lastFilled) {
+        return { ok: false, message: seq + '번째 인스톨이 비었습니다. 1번째부터 차례로 채워 주세요.' };
+      }
+      continue;
+    }
+    if (!s.installDate) {
+      return { ok: false, message: seq + '번째 인스톨(' + s.laserSerial + ')의 인스톨일을 입력해 주세요.' };
+    }
+    if (s.endDate && s.endDate < s.installDate) {
+      return { ok: false, message: seq + '번째 인스톨의 종료일(' + s.endDate + ')이 인스톨일(' + s.installDate + ')보다 빠릅니다.' };
+    }
+    const key = s.laserSerial.toUpperCase();
+    if (seen[key]) {
+      return { ok: false, message: '같은 레이저 시리얼(' + s.laserSerial + ')이 ' + seen[key] + '번째와 ' + seq + '번째에 중복됩니다.' };
+    }
+    seen[key] = seq;
+    const prev = list[seq - 2];
+    if (prev && prev.laserSerial) {
+      const prevEnd = prev.endDate || '';
+      if (!prevEnd) {
+        return { ok: false, message: (seq - 1) + '번째가 아직 운용 중입니다. ' + (seq - 1) + '번째 종료일을 입력해 주세요.' };
+      }
+      if (prevEnd > s.installDate) {
+        return { ok: false, message: seq + '번째 인스톨일(' + s.installDate + ')이 ' + (seq - 1) + '번째 종료일(' + prevEnd + ')보다 빠릅니다.' };
+      }
+    }
+  }
+  return { ok: true };
+};
+
+/* 기간 · 고객사 · 검색어 필터 — 화면과 요약이 같은 함수를 씁니다. */
+LT.tripFilterRecords = function (records, opts) {
+  opts = opts || {};
+  const from = LT.normDate(opts.from) || '';
+  const to = LT.normDate(opts.to) || '';
+  const customer = String(opts.customer || '').trim();
+  const qq = String(opts.search || '').trim().toLowerCase();
+  return (Array.isArray(records) ? records : []).filter(function (r) {
+    if (!r) return false;
+    const d = LT.normDate(r.date) || '';
+    if (from && (!d || d < from)) return false;
+    if (to && (!d || d > to)) return false;
+    if (customer && customer !== '전체' && String(r.customer || '').trim() !== customer) return false;
+    if (qq) {
+      const hay = [r.customer, r.part, r.crew, r.note, d, String(r.qty)].join(' ').toLowerCase();
+      if (hay.indexOf(qq) < 0) return false;
+    }
+    return true;
+  });
+};
+
 /* ---------------- store ---------------- */
 LT.store = {
   db: null,
@@ -3108,6 +3838,9 @@ LT.store = {
 
   init() {
     let db = LT.storage.read();
+    /* 이미 쓰던 브라우저인데 출장 데이터가 없으면(3.1.0 이전) 샘플을 채우고 한 번만 알려 줍니다. */
+    const existed = !!(db && Array.isArray(db.lasers));
+    const hadTrips = !!(existed && db.trips && Array.isArray(db.trips.records));
     if (!db || !Array.isArray(db.lasers)) {
       db = LT.sample.build();
       LT.storage.write(db);
@@ -3139,6 +3872,9 @@ LT.store = {
     if (dumper1209 && LT.toast) {
       LT.toast(dumper1209.length + '대의 Dumper 업그레이드 실적을 반영했습니다.');
     }
+    if (existed && !hadTrips && LT.toast) {
+      LT.toast('출장(집계·현황) 기초 틀과 샘플 데이터를 추가했습니다. 실데이터로 교체할 수 있습니다.');
+    }
     return this.db;
   },
 
@@ -3147,6 +3883,8 @@ LT.store = {
     db.seedVersion = db.seedVersion || '';
     db.trash = Array.isArray(db.trash) ? db.trash : [];
     db.settings = Object.assign({ operator: '관리자', pageSize: 10, lastBackupAt: '' }, db.settings || {});
+    /* 출장(집계·현황) — 저장값이 없으면 샘플로 채우고, 있으면 레코드·인스톨 슬롯을 정리합니다. */
+    db.trips = LT.normalizeTrips(db.trips);
     let maxNo = 0;
     db.lasers = (db.lasers || []).map((l) => {
       const laser = Object.assign({
@@ -3594,6 +4332,175 @@ LT.store = {
     return n;
   },
 
+  /* ---------------- 출장 > 집계 (records) ----------------
+     언제 · 어디(고객사) · 누가(출장 인원) · 어떤 파트를 · 몇 번 교체했는지 한 행으로 저장합니다.
+     필수값은 고객사 · 파트이고, 날짜를 비우면 오늘로, 교체 횟수를 비우면 1로 저장합니다. */
+  tripRecords() { return this.db.trips.records; },
+  tripSites() { return this.db.trips.sites; },
+  tripRecordById(id) {
+    return this.db.trips.records.find(function (r) { return r.id === id; }) || null;
+  },
+  tripSiteById(id) {
+    return this.db.trips.sites.find(function (s) { return s.id === id; }) || null;
+  },
+
+  createTripRecord(data) {
+    data = data || {};
+    const customer = String(data.customer == null ? '' : data.customer).trim();
+    const part = String(data.part == null ? '' : data.part).trim();
+    if (!customer) return { ok: false, message: '고객사를 입력해 주세요.' };
+    if (!part) return { ok: false, message: '교체 파트를 입력해 주세요.' };
+    /* 교체 횟수를 비우면 1회로 저장합니다. */
+    const rawQty = (data.qty == null || data.qty === '') ? 1 : data.qty;
+    const qty = Math.round(Number(rawQty));
+    if (!(qty >= 1)) return { ok: false, message: '교체 횟수는 1 이상의 숫자로 입력해 주세요.' };
+    const date = data.date == null || data.date === '' ? LT.todayKST() : LT.normDate(data.date);
+    if (!date) return { ok: false, message: '날짜를 YYYY-MM-DD 형식으로 입력해 주세요.' };
+    const now = new Date().toISOString();
+    const record = LT.normalizeTripRecord({
+      date: date, customer: customer, crew: data.crew, part: part, qty: qty,
+      note: data.note, sample: false, createdAt: now, updatedAt: now
+    });
+    this.db.trips.records.unshift(record);
+    this.persist('trip');
+    return { ok: true, record: record };
+  },
+
+  updateTripRecord(id, patch) {
+    const record = this.tripRecordById(id);
+    if (!record) return { ok: false, message: '출장 기록을 찾을 수 없습니다.' };
+    patch = patch || {};
+    const next = Object.assign({}, record);
+    if ('customer' in patch) {
+      next.customer = String(patch.customer == null ? '' : patch.customer).trim();
+      if (!next.customer) return { ok: false, message: '고객사를 입력해 주세요.' };
+    }
+    if ('part' in patch) {
+      next.part = String(patch.part == null ? '' : patch.part).trim();
+      if (!next.part) return { ok: false, message: '교체 파트를 입력해 주세요.' };
+    }
+    if ('qty' in patch) {
+      const qty = Math.round(Number(patch.qty));
+      if (!(qty >= 1)) return { ok: false, message: '교체 횟수는 1 이상의 숫자로 입력해 주세요.' };
+      next.qty = qty;
+    }
+    if ('date' in patch) {
+      const date = LT.normDate(patch.date);
+      if (!date) return { ok: false, message: '날짜를 YYYY-MM-DD 형식으로 입력해 주세요.' };
+      next.date = date;
+    }
+    if ('crew' in patch) next.crew = LT.tripCrewText(patch.crew);
+    if ('note' in patch) next.note = String(patch.note == null ? '' : patch.note).trim();
+
+    const fields = ['date', 'customer', 'crew', 'part', 'qty', 'note'];
+    const changed = fields.some(function (f) { return next[f] !== record[f]; });
+    if (!changed) return { ok: true, unchanged: true, record: record };
+    fields.forEach(function (f) { record[f] = next[f]; });
+    record.updatedAt = new Date().toISOString();
+    this.persist('trip');
+    return { ok: true, record: record, unchanged: false };
+  },
+
+  deleteTripRecord(id) {
+    const before = this.db.trips.records.length;
+    this.db.trips.records = this.db.trips.records.filter(function (r) { return r.id !== id; });
+    if (this.db.trips.records.length === before) return { ok: false, message: '출장 기록을 찾을 수 없습니다.' };
+    this.persist('trip');
+    return { ok: true };
+  },
+
+  /* ---------------- 출장 > 현황 (sites) ----------------
+     고객사에 있는 장비 한 자리(site)마다 그 자리에 들어간 레이저 인스톨 기록(최대 4번째)을 함께 저장합니다. */
+  createTripSite(data) {
+    data = data || {};
+    const customer = String(data.customer == null ? '' : data.customer).trim();
+    if (!customer) return { ok: false, message: '고객사를 입력해 주세요.' };
+    const equipmentSerial = String(data.equipmentSerial == null ? '' : data.equipmentSerial).trim();
+    if (!equipmentSerial) return { ok: false, message: '장비 시리얼을 입력해 주세요.' };
+    const dup = this.db.trips.sites.some(function (s) {
+      return String(s.equipmentSerial || '').trim().toUpperCase() === equipmentSerial.toUpperCase();
+    });
+    if (dup) return { ok: false, message: '이미 등록된 장비 시리얼입니다: ' + equipmentSerial };
+    const now = new Date().toISOString();
+    const site = LT.normalizeTripSite({
+      customer: customer, equipmentNo: data.equipmentNo, equipmentSerial: equipmentSerial,
+      note: data.note, installs: data.installs, sample: false, createdAt: now, updatedAt: now
+    });
+    const check = LT.tripValidateInstalls(site.installs);
+    if (!check.ok) return check;
+    this.db.trips.sites.unshift(site);
+    this.persist('trip');
+    return { ok: true, site: site };
+  },
+
+  updateTripSite(id, patch) {
+    const site = this.tripSiteById(id);
+    if (!site) return { ok: false, message: '장비(현황) 항목을 찾을 수 없습니다.' };
+    patch = patch || {};
+    const next = Object.assign({}, site);
+    if ('customer' in patch) {
+      next.customer = String(patch.customer == null ? '' : patch.customer).trim();
+      if (!next.customer) return { ok: false, message: '고객사를 입력해 주세요.' };
+    }
+    if ('equipmentSerial' in patch) {
+      next.equipmentSerial = String(patch.equipmentSerial == null ? '' : patch.equipmentSerial).trim();
+      if (!next.equipmentSerial) return { ok: false, message: '장비 시리얼을 입력해 주세요.' };
+      const self = site.id;
+      const dup = this.db.trips.sites.some(function (s) {
+        return s.id !== self && String(s.equipmentSerial || '').trim().toUpperCase() === next.equipmentSerial.toUpperCase();
+      });
+      if (dup) return { ok: false, message: '이미 등록된 장비 시리얼입니다: ' + next.equipmentSerial };
+    }
+    if ('equipmentNo' in patch) next.equipmentNo = String(patch.equipmentNo == null ? '' : patch.equipmentNo).trim();
+    if ('note' in patch) next.note = String(patch.note == null ? '' : patch.note).trim();
+    if ('installs' in patch) {
+      next.installs = LT.normalizeTripInstalls(patch.installs);
+      const check = LT.tripValidateInstalls(next.installs);
+      if (!check.ok) return check;
+    }
+    const fields = ['customer', 'equipmentNo', 'equipmentSerial', 'note'];
+    let changed = fields.some(function (f) { return next[f] !== site[f]; });
+    if (!changed && ('installs' in patch)) {
+      changed = JSON.stringify(next.installs) !== JSON.stringify(site.installs);
+    }
+    if (!changed) return { ok: true, unchanged: true, site: site };
+    fields.forEach(function (f) { site[f] = next[f]; });
+    if ('installs' in patch) site.installs = next.installs;
+    site.updatedAt = new Date().toISOString();
+    this.persist('trip');
+    return { ok: true, site: site, unchanged: false };
+  },
+
+  deleteTripSite(id) {
+    const before = this.db.trips.sites.length;
+    this.db.trips.sites = this.db.trips.sites.filter(function (s) { return s.id !== id; });
+    if (this.db.trips.sites.length === before) return { ok: false, message: '장비(현황) 항목을 찾을 수 없습니다.' };
+    this.persist('trip');
+    return { ok: true };
+  },
+
+  /* 샘플 데이터만 지우기 — 실데이터를 받았을 때 한 번에 비우는 용도입니다(사용자가 넣은 값은 그대로). */
+  clearTripSamples() {
+    const records = this.db.trips.records.filter(function (r) { return !r.sample; });
+    const sites = this.db.trips.sites.filter(function (s) { return !s.sample; });
+    const removed = {
+      records: this.db.trips.records.length - records.length,
+      sites: this.db.trips.sites.length - sites.length
+    };
+    if (!removed.records && !removed.sites) return { ok: true, removed: removed };
+    this.db.trips.records = records;
+    this.db.trips.sites = sites;
+    this.persist('trip');
+    return { ok: true, removed: removed };
+  },
+
+  tripSampleCount() {
+    return {
+      records: this.db.trips.records.filter(function (r) { return r.sample; }).length,
+      sites: this.db.trips.sites.filter(function (s) { return s.sample; }).length
+    };
+  },
+
   addLog(id, text, type) {
     const laser = this.laserById(id);
     if (!laser) return null;
@@ -3883,7 +4790,17 @@ LT.historyCategory = function (h) {
     upgType: 'dumper',        /* 업그레이드 이력 하위 메뉴 — LT.UPGRADE_TYPES 의 key */
     upgFilter: '전체',        /* 전체 | 완료 | 미완료 */
     upgSearch: '',
-    upgSort: 'noAsc'          /* 기본: NO.001 ~ NO.085 순 */
+    upgSort: 'noAsc',          /* 기본: NO.001 ~ NO.085 순 */
+    tripTab: 'agg',            /* 출장 하위 메뉴 — 'agg'(집계) | 'live'(현황) */
+    tripCustomer: '전체',      /* 집계 고객사 필터 */
+    tripFrom: '',              /* 집계 기간 시작일 */
+    tripTo: '',                /* 집계 기간 종료일 */
+    tripSearch: '',            /* 집계 검색어 */
+    liveCustomer: '전체',      /* 현황 고객사 필터 */
+    liveSearch: '',            /* 현황 검색어 */
+    liveSort: 'hoursDesc',     /* 현황 정렬 */
+    liveSel: null,             /* 인스톨 패널을 펼친 장비(현황) id */
+    tripMatrixOpen: true       /* 고객사별 덧셈표 접기/펼치기 */
   };
 
   /* ---------------- helpers ---------------- */
@@ -4120,7 +5037,7 @@ LT.historyCategory = function (h) {
   }
 
   /* ---------------- router ---------------- */
-  const VIEWS = { dashboard: 'view-dashboard', lasers: 'view-lasers', history: 'view-history', upgrades: 'view-upgrades', map: 'view-map', export: 'view-export', settings: 'view-settings' };
+  const VIEWS = { dashboard: 'view-dashboard', lasers: 'view-lasers', history: 'view-history', upgrades: 'view-upgrades', trip: 'view-trip', map: 'view-map', export: 'view-export', settings: 'view-settings' };
 
   function goView(view) {
     if (!VIEWS[view]) return;
@@ -4143,6 +5060,7 @@ LT.historyCategory = function (h) {
     if (state.view === 'lasers') renderLasers();
     if (state.view === 'history') renderHistory();
     if (state.view === 'upgrades') renderUpgrades();
+    if (state.view === 'trip') renderTrip();
     if (state.view === 'map') renderMap();
     if (state.view === 'export') renderExport();
     if (state.view === 'settings') renderSettings();
@@ -4150,6 +5068,11 @@ LT.historyCategory = function (h) {
   }
 
   function moveIndicator() {
+    /* 상단바 실측 높이 → 출장 상단 고정 덧셈표의 sticky 위치(모바일 2줄 상단바 포함) */
+    const bar = q('topbar');
+    if (bar && document.documentElement && document.documentElement.style) {
+      document.documentElement.style.setProperty('--trip-sticky-top', Math.max(0, bar.offsetHeight + 8) + 'px');
+    }
     const active = document.querySelector('.tab.active');
     const ind = q('tabIndicator');
     if (!active || !ind) return;
@@ -4842,6 +5765,657 @@ LT.historyCategory = function (h) {
     return card;
   }
 
+  /* ======================================================================
+     출장 (v3.1.0) — 집계 · 현황
+     집계: 상단 고정 고객사 통합 덧셈표 + 출장 기록 표(+추가/수정/삭제)
+     현황: 고객사 · 장비(번호·시리얼) · 레이저 시리얼 · 운용시간 표,
+            레이저 시리얼을 누르면 그 자리의 1~4번째 인스톨 이력이 펼쳐집니다.
+     ====================================================================== */
+  const TRIP_TABS = [
+    { key: 'agg', name: '집계' },
+    { key: 'live', name: '현황' }
+  ];
+  const TRIP_ALL = '전체';
+
+  function tripNum(n) {
+    return (Number(n) || 0).toLocaleString('ko-KR');
+  }
+  function tripDateLabel(d) { return String(d || '').trim() || '—'; }
+
+  /* 기록에 나온 고객사 / 현황에 나온 고객사 — 필터 선택지는 실제 데이터에서 만듭니다. */
+  function tripCustomerOptions() {
+    const seen = {};
+    LT.store.tripRecords().forEach(function (r) {
+      const c = String(r.customer || '').trim();
+      if (c) seen[c] = true;
+    });
+    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+  }
+  function tripSiteCustomerOptions() {
+    const seen = {};
+    LT.store.tripSites().forEach(function (s) {
+      const c = String(s.customer || '').trim();
+      if (c) seen[c] = true;
+    });
+    return Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'ko'); });
+  }
+
+  function tripFilteredRecords() {
+    const rows = LT.tripFilterRecords(LT.store.tripRecords(), {
+      customer: state.tripCustomer,
+      from: state.tripFrom,
+      to: state.tripTo,
+      search: state.tripSearch
+    });
+    return rows.slice().sort(function (a, b) {
+      const da = a.date || '';
+      const db = b.date || '';
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.customer || '').localeCompare(String(b.customer || ''), 'ko');
+    });
+  }
+
+  function renderTrip() {
+    if (TRIP_TABS.every(function (t) { return t.key !== state.tripTab; })) state.tripTab = 'agg';
+    const agg = LT.tripAggregate(LT.store.tripRecords());
+    const sites = LT.store.tripSites();
+
+    const subBox = q('tripSubtabs');
+    if (subBox) {
+      subBox.innerHTML = TRIP_TABS.map(function (t) {
+        const on = t.key === state.tripTab;
+        const count = t.key === 'agg' ? tripNum(agg.total) + '회' : sites.length + '대';
+        return '<button class="subtab' + (on ? ' active' : '') + '" type="button" role="tab" aria-selected="' + on + '" data-trip-sub="' + t.key + '">' +
+          '<span class="subtab-name">' + esc(t.name) + '</span>' +
+          '<span class="subtab-count">' + esc(count) + '</span>' +
+        '</button>';
+      }).join('');
+    }
+
+    const aggPane = q('tripPaneAgg');
+    const livePane = q('tripPaneLive');
+    if (aggPane) aggPane.hidden = state.tripTab !== 'agg';
+    if (livePane) livePane.hidden = state.tripTab !== 'live';
+
+    const addText = q('tripAddBtnText');
+    if (addText) addText.textContent = state.tripTab === 'agg' ? '출장 기록 추가' : '장비(현황) 추가';
+
+    const sc = LT.store.tripSampleCount();
+    const clearBtn = q('tripClearSampleBtn');
+    if (clearBtn) {
+      clearBtn.hidden = !(sc.records || sc.sites);
+      clearBtn.textContent = '샘플 비우기 (' + (sc.records + sc.sites) + ')';
+    }
+
+    if (state.tripTab === 'agg') renderTripAgg();
+    else renderTripLive();
+  }
+
+  /* ---------------- 출장 > 집계 ---------------- */
+  function renderTripAggSummary() {
+    const box = q('tripSummary');
+    if (!box) return;
+    const rows = tripFilteredRecords();
+    const agg = LT.tripAggregate(rows);
+    const filtered = (state.tripCustomer !== TRIP_ALL) || !!state.tripFrom || !!state.tripTo || !!state.tripSearch.trim();
+    const scopeBits = [];
+    if (state.tripCustomer !== TRIP_ALL) scopeBits.push(state.tripCustomer);
+    if (state.tripFrom || state.tripTo) scopeBits.push((state.tripFrom || '처음') + ' ~ ' + (state.tripTo || '오늘'));
+    if (state.tripSearch.trim()) scopeBits.push('"' + state.tripSearch.trim() + '"');
+
+    const tiles = agg.parts.length
+      ? agg.parts.map(function (p) {
+          return '<span class="trip-tile"><span class="trip-tile-name">' + esc(p.name) + '</span>' +
+            '<span class="trip-tile-qty">' + tripNum(p.qty) + '<small>회</small></span></span>';
+        }).join('') +
+        '<span class="trip-tile is-total"><span class="trip-tile-name">합계</span>' +
+          '<span class="trip-tile-qty">' + tripNum(agg.total) + '<small>회</small></span></span>'
+      : '<span class="trip-tile is-empty">아직 집계된 교체 기록이 없습니다</span>';
+
+    let matrix = '';
+    if (agg.customers.length && state.tripMatrixOpen) {
+      const head = '<tr><th>파트 \\ 고객사</th>' +
+        agg.customers.map(function (c) {
+          return '<th title="' + esc(c.name) + '">' + esc(c.name) + '</th>';
+        }).join('') +
+        '<th class="is-grand">파트 합계</th></tr>';
+      const body = agg.parts.map(function (p) {
+        const cells = agg.customers.map(function (c) {
+          const v = agg.cell(p.name, c.name);
+          return '<td class="' + (v ? '' : 'is-zero') + '">' + (v ? tripNum(v) : '·') + '</td>';
+        }).join('');
+        return '<tr><th>' + esc(p.name) + '</th>' + cells +
+          '<td class="is-rowsum">' + tripNum(p.qty) + '</td></tr>';
+      }).join('');
+      const footCells = agg.customers.map(function (c) {
+        return '<td>' + tripNum(c.qty) + '</td>';
+      }).join('');
+      matrix = '<div class="trip-matrix-wrap"><table class="trip-matrix" id="tripMatrix">' +
+        '<caption>고객사 통합 덧셈표 — 파트별 교체 횟수 합계</caption>' +
+        '<thead>' + head + '</thead><tbody>' + body + '</tbody>' +
+        '<tfoot><tr><th>고객사 합계</th>' + footCells +
+          '<td class="is-grand">' + tripNum(agg.total) + '</td></tr></tfoot>' +
+      '</table></div>';
+    }
+
+    box.innerHTML =
+      '<div class="trip-sum-head">' +
+        '<div class="trip-sum-total">' +
+          '<span class="trip-sum-lbl">파트 교체 총합</span>' +
+          '<span class="trip-sum-val">' + tripNum(agg.total) + '<small>회</small></span>' +
+        '</div>' +
+        '<div class="trip-sum-meta">' +
+          '<span class="trip-sum-scope' + (filtered ? ' is-filtered' : '') + '">' +
+            (filtered ? '필터 적용 · ' + esc(scopeBits.join(' · ')) : '전체 고객사 통합') + '</span>' +
+          '<span class="trip-sum-sub">출장 ' + tripNum(agg.entries) + '건 · 고객사 ' + agg.customerCount + '곳 · 파트 ' + agg.partCount + '종</span>' +
+          (agg.customers.length
+            ? '<button class="trip-matrix-toggle" type="button" data-trip-matrix="' + (state.tripMatrixOpen ? 'close' : 'open') + '">' +
+                (state.tripMatrixOpen ? '고객사별 표 접기' : '고객사별 표 펼치기') + '</button>'
+            : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="trip-tiles">' + tiles + '</div>' +
+      matrix;
+  }
+
+  function renderTripAgg() {
+    renderTripAggSummary();
+
+    const custSel = q('tripCustomerSelect');
+    if (custSel) {
+      const options = tripCustomerOptions();
+      if (state.tripCustomer !== TRIP_ALL && options.indexOf(state.tripCustomer) < 0) state.tripCustomer = TRIP_ALL;
+      const html = '<option value="' + TRIP_ALL + '">' + TRIP_ALL + '</option>' +
+        options.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+      if (custSel._html !== html) { custSel.innerHTML = html; custSel._html = html; }
+      custSel.value = state.tripCustomer;
+    }
+    const fromInput = q('tripFromInput');
+    if (fromInput && fromInput.value !== state.tripFrom) fromInput.value = state.tripFrom;
+    const toInput = q('tripToInput');
+    if (toInput && toInput.value !== state.tripTo) toInput.value = state.tripTo;
+    const search = q('tripSearchInput');
+    if (search && document.activeElement !== search && search.value !== state.tripSearch) search.value = state.tripSearch;
+
+    const rows = tripFilteredRecords();
+    const agg = LT.tripAggregate(rows);
+    const countBox = q('tripCountText');
+    if (countBox) {
+      countBox.innerHTML = '출장 <b>' + tripNum(rows.length) + '</b>건' +
+        ' · 교체 <b>' + tripNum(agg.total) + '</b>회' +
+        ' · 고객사 <b>' + agg.customerCount + '</b>곳';
+    }
+    const noteBox = q('tripCountNote');
+    if (noteBox) {
+      noteBox.textContent = rows.length !== LT.store.tripRecords().length
+        ? '전체 ' + LT.store.tripRecords().length + '건 중 조건에 맞는 ' + rows.length + '건'
+        : '날짜 최신순';
+    }
+
+    const tbody = q('tripRecordBody');
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="trip-empty">' +
+        '<p class="empty-title">출장 기록이 없습니다</p>' +
+        '<p class="empty-sub">‘출장 기록 추가’로 날짜·고객사·출장 인원·파트·횟수를 남기면 위 덧셈표에 바로 더해집니다.</p></div></td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function (r) {
+      const crew = LT.tripCrewList(r.crew);
+      return '<tr class="t-row" data-trip-row="' + esc(r.id) + '">' +
+        '<td class="t-date">' + esc(tripDateLabel(r.date)) + '</td>' +
+        '<td class="t-cust"><span class="trip-cust">' + esc(r.customer) + '</span>' +
+          (r.sample ? '<span class="trip-sample-badge">[샘플]</span>' : '') + '</td>' +
+        '<td class="t-crew"><span class="trip-crew">' +
+          (crew.length
+            ? crew.map(function (c) { return '<span class="trip-crew-chip">' + esc(c) + '</span>'; }).join('')
+            : '<span class="dim">—</span>') +
+        '</span></td>' +
+        '<td class="t-part"><span class="trip-part-chip">' + esc(r.part) + '</span></td>' +
+        '<td class="t-qty">' + tripNum(r.qty) + '<small>회</small></td>' +
+        '<td class="t-note">' + (r.note ? '<span class="t-note-lbl">비고</span>' + esc(r.note) : '') + '</td>' +
+        '<td class="t-act"><div class="row-actions">' +
+          '<button class="icon-btn" type="button" data-trip-edit="' + esc(r.id) + '" title="수정" aria-label="수정">' + svgPencil() + '</button>' +
+          '<button class="icon-btn danger" type="button" data-trip-del="' + esc(r.id) + '" title="삭제" aria-label="삭제">' + svgTrashSm() + '</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  /* ---------------- 출장 > 현황 ---------------- */
+  function tripInstallChips(site) {
+    const slots = LT.tripInstallSlots(site);
+    const cur = LT.tripCurrentInstall(site);
+    const chips = slots.map(function (s) {
+      const cls = !s.filled ? '' : (s.open ? ' is-current' : ' is-on');
+      return '<span class="trip-inst-chip' + cls + '">' + s.seq + '</span>';
+    }).join('');
+    const count = slots.filter(function (s) { return s.filled; }).length;
+    return '<span class="trip-inst-chips">' + chips + '</span>' +
+      '<span class="trip-inst-total">' + (cur ? cur.seq + '번째' : count + '대') + '</span>';
+  }
+
+  function tripSitesFiltered() {
+    let arr = LT.store.tripSites().slice();
+    if (state.liveCustomer !== TRIP_ALL) arr = arr.filter(function (s) { return s.customer === state.liveCustomer; });
+    const qq = state.liveSearch.trim().toLowerCase();
+    if (qq) {
+      const compact = qq.replace(/[\s.-]/g, '');
+      arr = arr.filter(function (s) {
+        const slots = LT.tripInstallSlots(s);
+        const hay = [s.customer, s.equipmentNo, '장비 ' + s.equipmentNo, s.equipmentSerial, s.note]
+          .concat(slots.map(function (x) { return x.laserSerial; })).join(' ').toLowerCase();
+        if (hay.indexOf(qq) >= 0) return true;
+        return compact.length > 0 && hay.replace(/[\s.-]/g, '').indexOf(compact) >= 0;
+      });
+    }
+    const byCust = function (a, b) {
+      const c = String(a.customer || '').localeCompare(String(b.customer || ''), 'ko');
+      return c !== 0 ? c : (Number(a.equipmentNo) || 0) - (Number(b.equipmentNo) || 0);
+    };
+    const curStart = function (s) {
+      const cur = LT.tripCurrentInstall(s);
+      return cur ? cur.installDate : '';
+    };
+    switch (state.liveSort) {
+      case 'customer': arr.sort(byCust); break;
+      case 'recent':
+        arr.sort(function (a, b) {
+          const x = curStart(a);
+          const y = curStart(b);
+          if (x !== y) return x < y ? 1 : -1;
+          return byCust(a, b);
+        });
+        break;
+      default:
+        arr.sort(function (a, b) {
+          const d = LT.tripSiteHours(b) - LT.tripSiteHours(a);
+          return d !== 0 ? d : byCust(a, b);
+        });
+    }
+    return arr;
+  }
+
+  function tripInstallPanel(site) {
+    const slots = LT.tripInstallSlots(site);
+    const filled = slots.filter(function (s) { return s.filled; });
+    const cur = LT.tripCurrentInstall(site);
+    const head =
+      '<div class="trip-install-head">' +
+        '<span class="trip-install-title">' + esc(site.customer) + ' · 장비 ' + esc(site.equipmentNo || '—') +
+          ' <span>' + esc(site.equipmentSerial) + '</span></span>' +
+        '<span class="trip-install-sub">이 자리에 투입된 레이저 ' + filled.length + '대 · 1~' + LT.TRIP_MAX_INSTALL +
+          '번째까지 · ' + (cur ? cur.seq + '번째 운용 중' : '운용 중인 레이저 없음') + '</span>' +
+      '</div>';
+    const cards = slots.map(function (s) {
+      const cls = s.filled ? (s.open ? ' is-current' : '') : ' is-empty';
+      const badge = '<span class="trip-slot-badge">' + s.seq + '번째 인스톨</span>';
+      const now = s.open ? '<span class="trip-slot-now">현재 운용 중</span>' : '';
+      if (!s.filled) {
+        return '<div class="trip-slot is-empty" data-slot="' + s.seq + '">' +
+          '<div class="trip-slot-head">' + badge + '</div>' +
+          '<span class="trip-slot-serial">비어 있음</span>' +
+          '<span class="trip-slot-meta">인스톨 기록 없음</span>' +
+        '</div>';
+      }
+      const meta = s.invalid
+        ? '날짜 확인 필요'
+        : (s.open
+          ? '인스톨 ' + (s.installDate || '—') + ' · 운용 중'
+          : '인스톨 ' + (s.installDate || '—') + ' ~ 종료 ' + (s.endDate || '—'));
+      return '<div class="trip-slot' + cls + '" data-slot="' + s.seq + '">' +
+        '<div class="trip-slot-head">' + badge + now + '</div>' +
+        '<span class="trip-slot-serial">' + esc(s.laserSerial) + '</span>' +
+        '<span class="trip-slot-meta">' + esc(meta) + '</span>' +
+        '<span class="trip-slot-hours' + (s.open ? ' is-open' : '') + '">' + LT.fmtHours(s.hours) + 'h' +
+          (s.open ? ' · ' + s.days + '일째' : (s.installDate ? ' · ' + s.days + '일' : '')) + '</span>' +
+        (s.note ? '<span class="trip-slot-note">' + esc(s.note) + '</span>' : '') +
+      '</div>';
+    }).join('');
+    return '<div class="trip-install">' + head +
+      '<div class="trip-slots">' + cards + '</div>' +
+      '<div class="trip-install-foot">' +
+        '<button class="btn btn-sm" type="button" data-trip-site-edit="' + esc(site.id) + '">인스톨 정보 수정</button>' +
+      '</div></div>';
+  }
+
+  function renderTripLive() {
+    const sel = q('tripLiveCustomerSelect');
+    if (sel) {
+      const options = tripSiteCustomerOptions();
+      if (state.liveCustomer !== TRIP_ALL && options.indexOf(state.liveCustomer) < 0) state.liveCustomer = TRIP_ALL;
+      const html = '<option value="' + TRIP_ALL + '">' + TRIP_ALL + '</option>' +
+        options.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+      if (sel._html !== html) { sel.innerHTML = html; sel._html = html; }
+      sel.value = state.liveCustomer;
+    }
+    const sortSel = q('tripLiveSortSelect');
+    if (sortSel) sortSel.value = state.liveSort;
+    const search = q('tripLiveSearchInput');
+    if (search && document.activeElement !== search && search.value !== state.liveSearch) search.value = state.liveSearch;
+
+    const rows = tripSitesFiltered();
+    const all = LT.store.tripSites();
+    const countBox = q('tripLiveCountText');
+    if (countBox) {
+      const running = rows.filter(function (s) { return !!LT.tripCurrentInstall(s); }).length;
+      const totalHours = rows.reduce(function (a, s) { return a + LT.tripSiteHours(s); }, 0);
+      countBox.innerHTML = '장비 <b>' + rows.length + '</b>대' +
+        (rows.length !== all.length ? ' <span class="dim">(전체 ' + all.length + '대)</span>' : '') +
+        ' · 운용 중 <b>' + running + '</b>대 · 운용시간 합계 <b>' + LT.fmtHours(totalHours) + '</b>h';
+    }
+
+    const tbody = q('tripSiteBody');
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7"><div class="trip-empty">' +
+        '<p class="empty-title">현황에 표시할 장비가 없습니다</p>' +
+        '<p class="empty-sub">‘장비(현황) 추가’로 고객사·장비·레이저 인스톨 정보를 등록해 보세요.</p></div></td></tr>';
+      return;
+    }
+    if (state.liveSel && !rows.some(function (s) { return s.id === state.liveSel; })) state.liveSel = null;
+    tbody.innerHTML = rows.map(function (s) {
+      const cur = LT.tripCurrentInstall(s);
+      const sample = s.sample ? '<span class="trip-sample-badge">[샘플]</span>' : '';
+      const laserCell = cur
+        ? '<button class="trip-laser-btn" type="button" data-trip-install="' + esc(s.id) + '">' +
+            esc(cur.laserSerial) +
+            '<span class="trip-laser-hint">' + cur.seq + '번째 인스톨 · 이력 보기</span>' +
+          '</button>'
+        : '<span class="dim">운용 중인 레이저 없음</span>';
+      const hoursCell = cur
+        ? '<span class="trip-hours-val">' + LT.fmtHours(cur.hours) + '<small>h</small></span>' +
+          '<span class="trip-hours-sub' + (cur.open ? ' is-open' : '') + '">' +
+            (cur.invalid ? '날짜 확인 필요'
+              : (cur.open ? cur.days + '일째 운용' : cur.days + '일 운용 · 종료')) + '</span>'
+        : '<span class="dim">—</span>';
+      const row = '<tr class="t-row" data-trip-site-row="' + esc(s.id) + '">' +
+        '<td class="t-cust"><span class="trip-cust">' + esc(s.customer) + '</span>' + sample + '</td>' +
+        '<td class="t-eq"><span class="trip-eq-no">장비 ' + esc(s.equipmentNo || '—') + '</span>' +
+          '<span class="trip-eq-serial">' + esc(s.equipmentSerial) + '</span></td>' +
+        '<td class="t-laser">' + laserCell + '</td>' +
+        '<td class="t-inst">' + tripInstallChips(s) + '</td>' +
+        '<td class="t-hours">' + hoursCell + '</td>' +
+        '<td class="t-note">' + (s.note ? '<span class="t-note-lbl">비고</span>' + esc(s.note) : '') + '</td>' +
+        '<td class="t-act"><div class="row-actions">' +
+          '<button class="icon-btn" type="button" data-trip-site-edit="' + esc(s.id) + '" title="수정" aria-label="수정">' + svgPencil() + '</button>' +
+          '<button class="icon-btn danger" type="button" data-trip-site-del="' + esc(s.id) + '" title="삭제" aria-label="삭제">' + svgTrashSm() + '</button>' +
+        '</div></td>' +
+      '</tr>';
+      const open = state.liveSel === s.id
+        ? '<tr class="t-install-row"><td colspan="7">' + tripInstallPanel(s) + '</td></tr>'
+        : '';
+      return row + open;
+    }).join('');
+  }
+
+  /* ---------------- 출장 > 집계 · 기록 입력/수정 모달 ---------------- */
+  function tripRecordSuggest() {
+    const cust = {};
+    const part = {};
+    const crew = {};
+    LT.store.tripRecords().forEach(function (r) {
+      if (r.customer) cust[r.customer] = true;
+      if (r.part) part[r.part] = true;
+      LT.tripCrewList(r.crew).forEach(function (c) { crew[c] = true; });
+    });
+    LT.TRIP_PARTS.forEach(function (p) { part[p] = true; });
+    return {
+      customers: Object.keys(cust).slice(0, 30),
+      parts: Object.keys(part),
+      crew: Object.keys(crew).slice(0, 30)
+    };
+  }
+
+  function openTripRecordModal(id) {
+    const isEdit = !!id;
+    const rec = isEdit ? LT.store.tripRecordById(id) : null;
+    if (isEdit && !rec) return null;
+    const today = LT.todayKST();
+    const date = rec ? rec.date : today;
+    const customer = rec ? rec.customer : '';
+    const crew = rec ? rec.crew : '';
+    const part = rec ? rec.part : '';
+    const qty = rec ? rec.qty : 1;
+    const note = rec ? rec.note : '';
+    const sug = tripRecordSuggest();
+
+    const html = '<form id="tripRecordForm" novalidate>' +
+      '<div class="modal-head">' +
+        '<h3 class="modal-title">' + (isEdit ? '출장 기록 수정' : '출장 기록 추가') + '</h3>' +
+        '<p class="modal-sub">날짜 · 고객사 · 출장 인원 · 교체 파트 · 횟수를 남기면 상단 덧셈표에 바로 더해집니다.</p>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<div class="form-field"><label class="form-label" for="tripDate">날짜</label>' +
+            '<input class="input" id="tripDate" type="date" value="' + esc(date) + '"></div>' +
+          '<div class="form-field"><label class="form-label" for="tripCustomer">고객사</label>' +
+            '<input class="input" id="tripCustomer" type="text" maxlength="40" value="' + esc(customer) + '" placeholder="예: ASEK, 삼성, ATK5" list="tripCustomerList" autocomplete="off">' +
+            '<datalist id="tripCustomerList">' + sug.customers.map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist></div>' +
+          '<div class="form-field"><label class="form-label" for="tripCrew">출장 인원 <span class="upg-opt">여러 명은 쉼표</span></label>' +
+            '<input class="input" id="tripCrew" type="text" maxlength="120" value="' + esc(crew) + '" placeholder="예: 김민준, 박성호" list="tripCrewList" autocomplete="off">' +
+            '<datalist id="tripCrewList">' + sug.crew.map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist></div>' +
+          '<div class="form-field"><label class="form-label" for="tripPart">교체 파트</label>' +
+            '<input class="input" id="tripPart" type="text" maxlength="40" value="' + esc(part) + '" placeholder="예: 덤퍼, 윈도우" autocomplete="off">' +
+            '<p class="form-hint" id="tripPartHint">목록에 없는 파트도 그대로 입력할 수 있습니다.</p></div>' +
+          '<div class="form-field"><label class="form-label" for="tripQty">교체 횟수(수량)</label>' +
+            '<input class="input" id="tripQty" type="number" min="1" step="1" value="' + esc(String(qty)) + '"></div>' +
+          '<div class="form-field"><label class="form-label" for="tripNote">비고 <span class="upg-opt">선택</span></label>' +
+            '<input class="input" id="tripNote" type="text" maxlength="120" value="' + esc(note) + '" placeholder="예: NO.066 덤퍼 교체" autocomplete="off"></div>' +
+        '</div>' +
+        '<div class="trip-chips">' + sug.parts.map(function (p) {
+          return '<button class="trip-chip" type="button" data-trip-part="' + esc(p) + '">' + esc(p) + '</button>';
+        }).join('') + '</div>' +
+      '</div>' +
+      '<div class="modal-foot">' +
+        (isEdit ? '<button class="btn btn-danger-quiet" type="button" data-trip-rec-del="' + esc(id) + '">삭제</button>' : '') +
+        '<button class="btn" type="button" data-close-modal>취소</button>' +
+        '<button class="btn btn-primary" type="submit">' + (isEdit ? '수정 저장' : '추가') + '</button>' +
+      '</div>' +
+    '</form>';
+
+    const card = modal.open(html);
+    const form = card.querySelector('#tripRecordForm');
+    if (!form) return card;
+    const partInput = card.querySelector('#tripPart');
+    card.querySelectorAll('[data-trip-part]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        partInput.value = b.getAttribute('data-trip-part') || '';
+        partInput.focus();
+      });
+    });
+    const delBtn = card.querySelector('[data-trip-rec-del]');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        modal.close();
+        setTimeout(function () { requestTripRecordDelete(id); }, 80);
+      });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const payload = {
+        date: card.querySelector('#tripDate').value,
+        customer: card.querySelector('#tripCustomer').value,
+        crew: card.querySelector('#tripCrew').value,
+        part: card.querySelector('#tripPart').value,
+        qty: card.querySelector('#tripQty').value,
+        note: card.querySelector('#tripNote').value
+      };
+      const res = isEdit ? LT.store.updateTripRecord(id, payload) : LT.store.createTripRecord(payload);
+      if (!res || !res.ok) {
+        LT.toast((res && res.message) || '출장 기록을 저장하지 못했습니다.', { type: 'danger', duration: 5000 });
+        return;
+      }
+      modal.close();
+      flashSave();
+      renderAll();
+      const label = payload.customer + ' · ' + payload.part + ' ' + payload.qty + '회';
+      LT.toast(isEdit
+        ? (res.unchanged ? '변경된 내용이 없습니다.' : label + ' 기록을 수정했습니다.')
+        : label + ' 출장 기록을 추가했습니다.');
+    });
+    setTimeout(function () { try { card.querySelector('#tripCustomer').focus(); } catch (err) {} }, 40);
+    return card;
+  }
+
+  function requestTripRecordDelete(id) {
+    const rec = LT.store.tripRecordById(id);
+    if (!rec) return;
+    confirmDialog({
+      title: '출장 기록을 삭제할까요?',
+      message: rec.date + ' · ' + rec.customer + ' · ' + rec.part + ' ' + rec.qty + '회 — 삭제하면 위 덧셈표 합계에서도 빠집니다.',
+      confirmLabel: '삭제',
+      danger: true,
+      onConfirm: function () {
+        const res = LT.store.deleteTripRecord(id);
+        if (!res.ok) { LT.toast(res.message, { type: 'danger' }); return; }
+        flashSave();
+        renderAll();
+        LT.toast('출장 기록을 삭제했습니다.');
+      }
+    });
+  }
+
+  /* ---------------- 출장 > 현황 · 장비/인스톨 입력 모달 ---------------- */
+  function openTripSiteModal(id) {
+    const isEdit = !!id;
+    const site = isEdit ? LT.store.tripSiteById(id) : null;
+    if (isEdit && !site) return null;
+    const customer = site ? site.customer : '';
+    const eqNo = site ? site.equipmentNo : '';
+    const eqSerial = site ? site.equipmentSerial : '';
+    const note = site ? site.note : '';
+    const slots = LT.normalizeTripInstalls(site ? site.installs : []);
+
+    const slotForms = slots.map(function (s) {
+      return '<div class="trip-slot-form" data-slot-form="' + s.seq + '">' +
+        '<p class="trip-slot-form-title">' + s.seq + '번째 인스톨' +
+          (s.seq === 1 ? '' : ' <span class="upg-opt">앞 차수부터 차례로</span>') + '</p>' +
+        '<div class="form-grid trip-slot-grid">' +
+          '<div class="form-field"><label class="form-label" for="tripSlot' + s.seq + 'Serial">레이저 시리얼</label>' +
+            '<input class="input" id="tripSlot' + s.seq + 'Serial" type="text" maxlength="40" value="' + esc(s.laserSerial) + '" placeholder="예: LSH2601A77A2" autocomplete="off"></div>' +
+          '<div class="form-field"><label class="form-label" for="tripSlot' + s.seq + 'Start">인스톨일</label>' +
+            '<input class="input" id="tripSlot' + s.seq + 'Start" type="date" value="' + esc(s.installDate) + '"></div>' +
+          '<div class="form-field"><label class="form-label" for="tripSlot' + s.seq + 'End">종료일 <span class="upg-opt">운용 중이면 비움</span></label>' +
+            '<input class="input" id="tripSlot' + s.seq + 'End" type="date" value="' + esc(s.endDate) + '"></div>' +
+          '<div class="form-field"><label class="form-label" for="tripSlot' + s.seq + 'Note">비고</label>' +
+            '<input class="input" id="tripSlot' + s.seq + 'Note" type="text" maxlength="60" value="' + esc(s.note) + '" autocomplete="off"></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    const html = '<form id="tripSiteForm" novalidate>' +
+      '<div class="modal-head">' +
+        '<h3 class="modal-title">' + (isEdit ? '장비 · 인스톨 정보 수정' : '장비(현황) 추가') + '</h3>' +
+        '<p class="modal-sub">고객사와 장비를 남기고, 그 자리에 들어간 레이저를 1번째부터 차례로 적습니다(최대 ' + LT.TRIP_MAX_INSTALL + '번째).</p>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div class="form-grid">' +
+          '<div class="form-field"><label class="form-label" for="tripSiteCustomer">고객사</label>' +
+            '<input class="input" id="tripSiteCustomer" type="text" maxlength="40" value="' + esc(customer) + '" placeholder="예: 삼성, ATK5" list="tripSiteCustomerList" autocomplete="off">' +
+            '<datalist id="tripSiteCustomerList">' + tripSiteCustomerOptions().concat(tripCustomerOptions()).filter(function (v, i, arr) { return arr.indexOf(v) === i; })
+              .map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist></div>' +
+          '<div class="form-field"><label class="form-label" for="tripSiteEqNo">장비 번호</label>' +
+            '<input class="input" id="tripSiteEqNo" type="text" maxlength="20" value="' + esc(eqNo) + '" placeholder="예: 12" autocomplete="off"></div>' +
+          '<div class="form-field"><label class="form-label" for="tripSiteEqSerial">장비 시리얼</label>' +
+            '<input class="input" id="tripSiteEqSerial" type="text" maxlength="40" value="' + esc(eqSerial) + '" placeholder="예: ESM-2412-012" autocomplete="off"></div>' +
+          '<div class="form-field"><label class="form-label" for="tripSiteNote">비고 <span class="upg-opt">선택</span></label>' +
+            '<input class="input" id="tripSiteNote" type="text" maxlength="80" value="' + esc(note) + '" placeholder="예: 3라인" autocomplete="off"></div>' +
+        '</div>' +
+        slotForms +
+      '</div>' +
+      '<div class="modal-foot">' +
+        (isEdit ? '<button class="btn btn-danger-quiet" type="button" data-trip-site-del="' + esc(id) + '">삭제</button>' : '') +
+        '<button class="btn" type="button" data-close-modal>취소</button>' +
+        '<button class="btn btn-primary" type="submit">' + (isEdit ? '수정 저장' : '추가') + '</button>' +
+      '</div>' +
+    '</form>';
+
+    const card = modal.open(html);
+    const form = card.querySelector('#tripSiteForm');
+    if (!form) return card;
+    const delBtn = card.querySelector('[data-trip-site-del]');
+    if (delBtn) {
+      delBtn.addEventListener('click', function () {
+        modal.close();
+        setTimeout(function () { requestTripSiteDelete(id); }, 80);
+      });
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const installs = [];
+      for (let seq = 1; seq <= LT.TRIP_MAX_INSTALL; seq++) {
+        installs.push({
+          seq: seq,
+          laserSerial: card.querySelector('#tripSlot' + seq + 'Serial').value,
+          installDate: card.querySelector('#tripSlot' + seq + 'Start').value,
+          endDate: card.querySelector('#tripSlot' + seq + 'End').value,
+          note: card.querySelector('#tripSlot' + seq + 'Note').value
+        });
+      }
+      const payload = {
+        customer: card.querySelector('#tripSiteCustomer').value,
+        equipmentNo: card.querySelector('#tripSiteEqNo').value,
+        equipmentSerial: card.querySelector('#tripSiteEqSerial').value,
+        note: card.querySelector('#tripSiteNote').value,
+        installs: installs
+      };
+      const res = isEdit ? LT.store.updateTripSite(id, payload) : LT.store.createTripSite(payload);
+      if (!res || !res.ok) {
+        LT.toast((res && res.message) || '장비 정보를 저장하지 못했습니다.', { type: 'danger', duration: 5500 });
+        return;
+      }
+      modal.close();
+      flashSave();
+      renderAll();
+      const label = payload.customer.trim() + ' · 장비 ' + (payload.equipmentNo.trim() || payload.equipmentSerial.trim());
+      LT.toast(isEdit
+        ? (res.unchanged ? '변경된 내용이 없습니다.' : label + ' 정보를 수정했습니다.')
+        : label + ' 현황을 추가했습니다.');
+    });
+    setTimeout(function () { try { card.querySelector('#tripSiteCustomer').focus(); } catch (err) {} }, 40);
+    return card;
+  }
+
+  function requestTripSiteDelete(id) {
+    const site = LT.store.tripSiteById(id);
+    if (!site) return;
+    confirmDialog({
+      title: '이 장비(현황)를 삭제할까요?',
+      message: site.customer + ' · 장비 ' + (site.equipmentNo || '—') + ' (' + site.equipmentSerial + ') — 인스톨 이력도 함께 사라집니다.',
+      confirmLabel: '삭제',
+      danger: true,
+      onConfirm: function () {
+        const res = LT.store.deleteTripSite(id);
+        if (!res.ok) { LT.toast(res.message, { type: 'danger' }); return; }
+        if (state.liveSel === id) state.liveSel = null;
+        flashSave();
+        renderAll();
+        LT.toast('장비(현황)를 삭제했습니다.');
+      }
+    });
+  }
+
+  function requestTripClearSample() {
+    const sc = LT.store.tripSampleCount();
+    if (!sc.records && !sc.sites) return;
+    confirmDialog({
+      title: '샘플 데이터를 지울까요?',
+      message: '[샘플] 표시가 붙은 출장 기록 ' + sc.records + '건과 장비 ' + sc.sites + '대만 지웁니다. 직접 추가한 기록은 그대로 남습니다.',
+      confirmLabel: '샘플 지우기',
+      danger: true,
+      onConfirm: function () {
+        const res = LT.store.clearTripSamples();
+        state.liveSel = null;
+        flashSave();
+        renderAll();
+        LT.toast('샘플 데이터를 지웠습니다 · 기록 ' + res.removed.records + '건 · 장비 ' + res.removed.sites + '대');
+      }
+    });
+  }
+
   /* ---------------- export tab ---------------- */
   function exportCounts() {
     const all = LT.store.lasers;
@@ -4960,6 +6534,7 @@ LT.historyCategory = function (h) {
       '<div><dt>등록된 레이저</dt><dd>' + LT.store.lasers.length + '대</dd></div>' +
       '<div><dt>데이터 기준</dt><dd>' + esc(LT.SEED_SOURCE) + '</dd></div>' +
       '<div><dt>이력 기록</dt><dd>' + histCount.toLocaleString('ko-KR') + '건</dd></div>' +
+      '<div><dt>출장 기록 · 현황</dt><dd>' + db.trips.records.length + '건 · ' + db.trips.sites.length + '대</dd></div>' +
       '<div><dt>휴지통</dt><dd>' + db.trash.length + '건</dd></div>' +
       '<div><dt>데이터 크기</dt><dd>' + (bytes / 1024).toFixed(1) + ' KB</dd></div>' +
       '<div><dt>마지막 저장</dt><dd>' + LT.fmtDateTime(upd.toISOString()) + '</dd></div>';
@@ -5928,6 +7503,44 @@ LT.historyCategory = function (h) {
       const ufil = closest('[data-upg-filter]');
       if (ufil) { state.upgFilter = ufil.dataset.upgFilter; renderUpgrades(); return; }
 
+      /* ---- 출장: 하위 메뉴(집계 · 현황) · 행 동작 ---- */
+      const tSub = closest('[data-trip-sub]');
+      if (tSub) {
+        state.tripTab = tSub.dataset.tripSub === 'live' ? 'live' : 'agg';
+        renderTrip();
+        return;
+      }
+      const tMatrix = closest('[data-trip-matrix]');
+      if (tMatrix) {
+        state.tripMatrixOpen = tMatrix.dataset.tripMatrix !== 'close';
+        renderTripAggSummary();
+        return;
+      }
+      const tDel = closest('[data-trip-del]');
+      if (tDel) { requestTripRecordDelete(tDel.dataset.tripDel); return; }
+      const tEdit = closest('[data-trip-edit]');
+      if (tEdit) { openTripRecordModal(tEdit.dataset.tripEdit); return; }
+      const tRow = closest('[data-trip-row]');
+      if (tRow) { openTripRecordModal(tRow.dataset.tripRow); return; }
+      const tSiteDel = closest('[data-trip-site-del]');
+      if (tSiteDel) { requestTripSiteDelete(tSiteDel.dataset.tripSiteDel); return; }
+      const tSiteEdit = closest('[data-trip-site-edit]');
+      if (tSiteEdit) { openTripSiteModal(tSiteEdit.dataset.tripSiteEdit); return; }
+      const tInst = closest('[data-trip-install]');
+      if (tInst) {
+        const sid = tInst.dataset.tripInstall;
+        state.liveSel = state.liveSel === sid ? null : sid;
+        renderTripLive();
+        return;
+      }
+      const tSiteRow = closest('[data-trip-site-row]');
+      if (tSiteRow && !closest('[data-trip-site-edit]') && !closest('[data-trip-site-del]')) {
+        const sid = tSiteRow.dataset.tripSiteRow;
+        state.liveSel = state.liveSel === sid ? null : sid;
+        renderTripLive();
+        return;
+      }
+
       if (closest('[data-stat]')) {
         const s = closest('[data-stat]').dataset.stat;
         state.status = s;
@@ -6123,6 +7736,11 @@ LT.historyCategory = function (h) {
         return;
       }
       if (t.id === 'upgradeSortSelect') { state.upgSort = t.value; renderUpgrades(); return; }
+      if (t.id === 'tripCustomerSelect') { state.tripCustomer = t.value || '전체'; renderTrip(); return; }
+      if (t.id === 'tripFromInput') { state.tripFrom = t.value || ''; renderTrip(); return; }
+      if (t.id === 'tripToInput') { state.tripTo = t.value || ''; renderTrip(); return; }
+      if (t.id === 'tripLiveCustomerSelect') { state.liveCustomer = t.value || '전체'; state.liveSel = null; renderTrip(); return; }
+      if (t.id === 'tripLiveSortSelect') { state.liveSort = t.value; renderTrip(); return; }
       if (t.id === 'sortSelect') { state.sort = t.value; state.page = 1; renderTable(); return; }
       if (t.id === 'pageSizeSelect') { setPageSize(Number(t.value)); return; }
       if (t.id === 'settingsPageSize') { setPageSize(Number(t.value)); return; }
@@ -6156,7 +7774,10 @@ LT.historyCategory = function (h) {
         state.hSearch = t.value;
         state.hPage = 1;
         renderHistory();
+        return;
       }
+      if (t.id === 'tripSearchInput') { state.tripSearch = t.value; renderTripAgg(); return; }
+      if (t.id === 'tripLiveSearchInput') { state.liveSearch = t.value; state.liveSel = null; renderTripLive(); return; }
     });
 
     q('searchClear').addEventListener('click', () => {
@@ -6191,6 +7812,29 @@ LT.historyCategory = function (h) {
       state.upgSort = 'noAsc';
       renderUpgrades();
       LT.toast('업그레이드 이력 필터를 초기화했습니다.');
+    });
+
+    /* ---- 출장 ---- */
+    q('tripAddBtn').addEventListener('click', () => {
+      if (state.tripTab === 'live') openTripSiteModal(null);
+      else openTripRecordModal(null);
+    });
+    q('tripClearSampleBtn').addEventListener('click', requestTripClearSample);
+    q('tripResetBtn').addEventListener('click', () => {
+      state.tripCustomer = '전체';
+      state.tripFrom = '';
+      state.tripTo = '';
+      state.tripSearch = '';
+      renderTrip();
+      LT.toast('출장 집계 필터를 초기화했습니다.');
+    });
+    q('tripLiveResetBtn').addEventListener('click', () => {
+      state.liveCustomer = '전체';
+      state.liveSearch = '';
+      state.liveSort = 'hoursDesc';
+      state.liveSel = null;
+      renderTrip();
+      LT.toast('출장 현황 필터를 초기화했습니다.');
     });
 
     q('globalAddBtn').addEventListener('click', () => openLaserForm(null));
@@ -6400,7 +8044,15 @@ LT.historyCategory = function (h) {
     openUpgradeModal: openUpgradeModal,
     openStatusModal: openStatusModal,
     doExport: doExport,
-    goView: goView
+    goView: goView,
+    renderTrip: renderTrip,
+    renderTripAgg: renderTripAgg,
+    renderTripLive: renderTripLive,
+    openTripRecordModal: openTripRecordModal,
+    openTripSiteModal: openTripSiteModal,
+    requestTripRecordDelete: requestTripRecordDelete,
+    requestTripSiteDelete: requestTripSiteDelete,
+    requestTripClearSample: requestTripClearSample
   };
 })();
 
