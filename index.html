@@ -935,15 +935,15 @@ select.input {
   .page { padding: 20px 16px calc(78px + env(safe-area-inset-bottom)); }
   .page-title { font-size: 23px; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .stat-card:last-child {
+  .stat-grid.is-odd .stat-card:last-child {
     grid-column: span 2;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
     column-gap: 14px;
   }
-  .stat-card:last-child .stat-value { grid-column: 2; grid-row: 1; margin: 0; }
-  .stat-card:last-child .stat-foot { grid-column: 1 / -1; margin-top: 1px; }
+  .stat-grid.is-odd .stat-card:last-child .stat-value { grid-column: 2; grid-row: 1; margin: 0; }
+  .stat-grid.is-odd .stat-card:last-child .stat-foot { grid-column: 1 / -1; margin-top: 1px; }
   .stat-value { font-size: 24px; }
   .dash-side { grid-template-columns: 1fr; }
   .table-meta, .table-foot { padding-left: 14px; padding-right: 14px; }
@@ -1443,15 +1443,16 @@ select.input {
   .map-log-move { font-size: 11.5px; }
 }
 
-/* ---------- 본사 룸 5개(보관·테스트·점검·평가·공정개발) 모바일 2열 정돈 ---------- */
+/* ---------- 본사 룸 5~7개(보관·테스트·점검·평가·공정개발·폐기대기·대여) 모바일 2열 정돈 ---------- */
 @media (max-width: 640px) {
-  .hq-rooms[data-count="4"], .hq-rooms[data-count="5"], .hq-rooms[data-count="6"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hq-rooms[data-count="4"], .hq-rooms[data-count="5"], .hq-rooms[data-count="6"], .hq-rooms[data-count="7"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hq-rooms[data-count="5"] > .room:last-child { grid-column: 1 / -1; }
 }
 
 /* ---------- 상태 필터 9종: 좁은 화면에서 3개씩 정돈 ---------- */
 @media (max-width: 480px) {
   #statusSeg .seg { flex: 1 1 calc(33.333% - 3px); justify-content: center; }
+  #statusSeg .seg:nth-child(10) { flex: 1 1 100%; }
 }
 
 /* ==========================================================================
@@ -5213,6 +5214,8 @@ LT.historyCategory = function (h) {
       );
     });
     q('statGrid').innerHTML = cards.join('');
+    /* 카드가 홀수일 때만 마지막 카드를 모바일에서 가로로 넓게 펼칩니다 — 짝수면 빈자리가 생깁니다. */
+    q('statGrid').classList.toggle('is-odd', cards.length % 2 === 1);
 
     const rows = LT.store.allHistory().slice(0, 8);
     q('activityList').innerHTML = rows.length ? rows.map((r) => {
