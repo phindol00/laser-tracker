@@ -283,7 +283,7 @@ select:focus { border-color: rgba(74, 111, 165, 0.55); box-shadow: 0 0 0 3.5px v
 /* ==========================================================================
    Dashboard
    ========================================================================== */
-.stat-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
 .stat-card {
   position: relative;
   text-align: left;
@@ -1190,7 +1190,8 @@ select.input {
 .hq-rooms[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .hq-rooms[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .hq-rooms[data-count="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.hq-rooms[data-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hq-rooms[data-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.hq-rooms[data-count="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .map-canvas.is-hq-wide .map-block--hq { grid-column: 1 / -1; }
 .room {
   --tone: #5B8A72;
@@ -1208,6 +1209,7 @@ select.input {
 .room[data-tone="rent"]  { --tone: #3E8B8B; --tone-soft: rgba(62, 139, 139, .11); }
 .room[data-tone="eval"]  { --tone: #4F6BED; --tone-soft: rgba(79, 107, 237, .10); }
 .room[data-tone="process"] { --tone: #B2603F; --tone-soft: rgba(178, 96, 63, .11); }
+.room[data-tone="disposalwait"] { --tone: #8A7E6E; --tone-soft: rgba(138, 126, 110, .12); }
 .room.is-drop { box-shadow: 0 0 0 2.5px var(--tone), 0 18px 34px -26px rgba(16, 24, 40, .7); }
 .room-top { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; z-index: 3; padding: 3px 0 0; }
 .room-badge {
@@ -2334,7 +2336,7 @@ select.input {
       <div>
         <p class="eyebrow">업그레이드 이력</p>
         <h1 class="page-title">업그레이드 이력</h1>
-        <p class="page-sub">레이저별 업그레이드 진행 여부를 체크로 관리합니다. 체크한 날짜는 <strong>완료 일시</strong>로 남고, 해당 레이저 상세의 <strong>전체 이력</strong>에도 함께 기록됩니다. <strong>폐기</strong> 장비는 업그레이드 대상에서 빠지며 목록 하단에 비활성으로 표시됩니다.</p>
+        <p class="page-sub">레이저별 업그레이드 진행 여부를 체크로 관리합니다. 체크한 날짜는 <strong>완료 일시</strong>로 남고, 해당 레이저 상세의 <strong>전체 이력</strong>에도 함께 기록됩니다. <strong>폐기·폐기대기</strong> 장비는 업그레이드 대상에서 빠지며 목록 하단에 비활성으로 표시됩니다.</p>
       </div>
     </div>
 
@@ -2372,7 +2374,7 @@ select.input {
       </div>
       <ul class="upg-list" id="upgradeList"></ul>
       <div class="upg-foot">
-        <p class="foot-note">체크하면 완료일(기본 오늘)과 장소·메모를 입력하는 창이 열리고, 저장 즉시 이력에 남습니다. 완료된 항목은 옆의 수정으로 완료일·장소를 나중에 고칠 수 있습니다. 폐기 장비는 대상에서 제외되어 체크할 수 없습니다. 시리얼을 누르면 해당 레이저 상세와 전체 이력을 볼 수 있습니다.</p>
+        <p class="foot-note">체크하면 완료일(기본 오늘)과 장소·메모를 입력하는 창이 열리고, 저장 즉시 이력에 남습니다. 완료된 항목은 옆의 수정으로 완료일·장소를 나중에 고칠 수 있습니다. 폐기·폐기대기 장비는 대상에서 제외되어 체크할 수 없습니다. 시리얼을 누르면 해당 레이저 상세와 전체 이력을 볼 수 있습니다.</p>
       </div>
     </section>
   </section>
@@ -2526,7 +2528,7 @@ select.input {
           <h2 class="panel-title">앱 정보</h2>
         </div>
         <dl class="kv-list">
-          <div><dt>버전</dt><dd>3.1.0 · Phase 11 · 출장(집계 · 현황) · 인스톨 1~4차</dd></div>
+          <div><dt>버전</dt><dd>3.1.1 · Phase 11 · 출장(집계 · 현황) · 인스톨 1~4차 · 폐기대기</dd></div>
           <div><dt>저장 위치</dt><dd>localStorage · <span id="storageKeyText">laser_tracker_db_v1</span></dd></div>
           <div><dt>엑셀 엔진</dt><dd>SheetJS 0.20.3 (내장)</dd></div>
           <div><dt>데이터 구조</dt><dd>레이저 · 이력 · 휴지통 · 출장(집계·현황) · 설정</dd></div>
@@ -2586,8 +2588,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 const LT = (window.LT = window.LT || {});
 
 /* ---------------- constants ---------------- */
-LT.APP_VERSION = '3.1.0';
-LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기'];
+LT.APP_VERSION = '3.1.1';
+LT.STATUSES = ['출하', '점검', '테스트', '보관', '대여', '평가', '공정개발', '폐기대기', '폐기'];
 
 LT.STATUS_META = {
   '출하':   { color: '#4A7FB5', soft: 'rgba(74,127,181,.10)',  hint: '외부 출하' },
@@ -2597,6 +2599,7 @@ LT.STATUS_META = {
   '대여':   { color: '#3E8B8B', soft: 'rgba(62,139,139,.11)',  hint: '대여 중' },
   '평가':   { color: '#4F6BED', soft: 'rgba(79,107,237,.11)',  hint: '성능·가공 평가' },
   '공정개발': { color: '#B2603F', soft: 'rgba(178,96,63,.11)', hint: '공정 개발' },
+  '폐기대기': { color: '#8A7E6E', soft: 'rgba(138,126,110,.12)', hint: '폐기 대기' },
   '폐기':   { color: '#9A6B6B', soft: 'rgba(154,107,107,.11)', hint: '폐기 처리' }
 };
 
@@ -2612,6 +2615,7 @@ LT.TYPE_META = {
   '보관':        '#5B8A72',
   '평가':        '#4F6BED',
   '공정개발':    '#B2603F',
+  '폐기대기':    '#8A7E6E',
   '폐기':        '#9A6B6B',
   '상태 변경':   '#4A6FA5',
   '담당자 변경': '#7A828E',
@@ -2641,10 +2645,12 @@ LT.UPGRADE_TYPES = [
 LT.UPGRADE_META = LT.UPGRADE_TYPES.reduce(function (m, u) { m[u.key] = u; return m; }, {});
 LT.upgradeMeta = function (key) { return LT.UPGRADE_META[key] || null; };
 
-/* 업그레이드 대상 여부 — `폐기` 상태 레이저는 업그레이드할 일이 없으므로 대상에서 제외합니다.
-   상태를 폐기에서 다른 상태로 되돌리면 별도 저장값 없이 곧바로 다시 대상이 됩니다. */
+/* 업그레이드 대상 여부 — `폐기` · `폐기대기` 상태 레이저는 업그레이드할 일이 없으므로 대상에서 제외합니다.
+   (폐기대기 = 폐기 예정이라 업그레이드 대상에서 뺀다 — 2026-12-17)  
+   상태를 폐기·폐기대기에서 다른 상태로 되돌리면 별도 저장값 없이 곧바로 다시 대상이 됩니다. */
+LT.UPGRADE_EXCLUDED_STATUSES = ['폐기', '폐기대기'];
 LT.isUpgradeTarget = function (laser) {
-  return !!laser && laser.status !== '폐기';
+  return !!laser && LT.UPGRADE_EXCLUDED_STATUSES.indexOf(laser.status) < 0;
 };
 
 /* 레이저 1대의 업그레이드 상태 — 저장값이 없으면 미완료로 봅니다. */
@@ -2702,6 +2708,7 @@ LT.HQ_ROOMS = [
   { key: '점검',   tone: 'check',   icon: 'wrench' },
   { key: '평가',   tone: 'eval',    icon: 'gauge' },
   { key: '공정개발', tone: 'process', icon: 'gear' },
+  { key: '폐기대기', tone: 'disposalwait', icon: 'trash' },
   { key: '대여',   tone: 'rent',    icon: 'swap' }
 ];
 LT.HQ_ROOM_META = LT.HQ_ROOMS.reduce(function (m, r) { m[r.key] = r; return m; }, {});
@@ -3028,19 +3035,19 @@ LT.storage = {
 };
 
 /* ---------------- seed data · ESL100 실물 관리대장 85대 ---------------- */
-LT.SEED_VERSION = 'esl100_85_real_v3';
+LT.SEED_VERSION = 'esl100_85_real_v4';
 LT.SEED_PREV_VERSIONS = ['esl100_85_v1'];
 LT.SEED_MODEL = 'ESL100';
-LT.SEED_SOURCE = 'ESL100 실물 관리대장 · 2026-12-09 기준 85대';
-/* [NO, Serial, 분류(8종), 상세상태, 현재위치, 1차 출하, 1차 회수, 2차 출하, 2차 회수]
+LT.SEED_SOURCE = 'ESL100 실물 관리대장 · 2026-12-17 기준 85대';
+/* [NO, Serial, 분류(9종), 상세상태, 현재위치, 1차 출하, 1차 회수, 2차 출하, 2차 회수]
    상세상태는 관리대장 원문 표기를 그대로 담고, 비어 있으면 분류명을 그대로 표시합니다. */
 LT.SEED_UNITS = [
   [1, 'ESH1909A01A0', '폐기', '', '폐기', '', '', '', ''],
   [2, 'ESH2007A02A0', '폐기', '', '폐기', '', '', '', ''],
   [3, 'ESH2009A03A0', '폐기', '', '폐기', '2020-10-06', '', '', ''],
   [4, 'ESH2010A04A0', '폐기', '', '폐기', '', '', '', ''],
-  [5, 'ESH2011A05A4', '보관', '보관[사내활용]', '레이저팀', '2021-12-09', '', '', ''],
-  [6, 'ESH2101A06A0', '보관', '보관[사내활용]', '레이저팀', '2021-07-18', '', '', ''],
+  [5, 'ESH2011A05A4', '폐기대기', '', '레이저팀', '2021-12-09', '', '', ''],
+  [6, 'ESH2101A06A0', '폐기대기', '', '레이저팀', '2021-07-18', '', '', ''],
   [7, 'ESH2104A07A0', '출하', '', 'EOTW', '2021-06-01', '', '', ''],
   [8, 'ESH2104A08A0', '폐기', '', '폐기', '', '', '', ''],
   [9, 'ESH2103A09A0', '출하', '', 'PTI', '2021-05-12', '', '', ''],
@@ -3048,26 +3055,26 @@ LT.SEED_UNITS = [
   [11, 'ESH2104A11A0', '출하', '', 'PTI', '2021-05-12', '', '', ''],
   [12, 'ESH2108A12A0', '보관', '보관[폐기예정]', '공정실', '2021-09-17', '2022-01-17', '2022-04-28', '2024-08-13'],
   [13, 'ESH2206A13A2', '폐기', '', '폐기', '2022-08-15', '2025-04-09', '', ''],
-  [14, 'ESH2109A14A2', '보관', '보관[폐기예정]', '4층창고', '2022-04-29', '2023-11-30', '', ''],
+  [14, 'ESH2109A14A2', '폐기대기', '', '4층창고', '2022-04-29', '2023-11-30', '', ''],
   [15, 'ESH2109A15A2', '점검', '개발[사업부]', '공정실', '2021-12-20', '2022-03-08', '2022-08-26', '2024-08-15'],
   [16, 'ESH2109A16A4', '폐기', '', '폐기', '2022-08-09', '2022-10-05', '2023-07-14', '2025-04-16'],
-  [17, 'ESH2110A17A2', '보관', '보관[폐기예정]', '레이저팀', '2022-04-26', '', '', ''],
+  [17, 'ESH2110A17A2', '폐기대기', '', '레이저팀', '2022-04-26', '', '', ''],
   [18, 'ESH2202A18A3', '폐기', '', '폐기', '2023-04-04', '2025-11-19', '', ''],
-  [19, 'ESH2203A19A4', '보관', '', '레이저팀', '2022-03-04', '2022-09-08', '2023-04-17', '2024-10-18'],
+  [19, 'ESH2203A19A4', '폐기대기', '', '레이저팀', '2022-03-04', '2022-09-08', '2023-04-17', '2024-10-18'],
   [20, 'ESH2203A20A2', '폐기', '', '폐기', '2022-07-21', '', '', ''],
   [21, 'ESH2203A21A2', '공정개발', '개발[공정]', '공정실', '2022-07-22', '2024-09-01', '', ''],
   [22, 'ESH2205A22A4', '폐기', '', '폐기', '', '', '', ''],
   [23, 'ESH2206A23A4', '출하', '', 'SD', '2023-06-30', '2023-12-13', '2024-04-01', ''],
-  [24, 'ESH2208A24A4', '출하', '', 'ATK5', '2024-03-01', '2024-04-24', '2024-10-04', ''],
+  [24, 'ESH2208A24A4', '폐기대기', '', '레이저팀', '2024-03-01', '2024-04-24', '2024-10-04', ''],
   [25, 'ESH2208A25A3', '공정개발', '개발[공정]', '공정실', '2022-12-09', '2024-08-15', '', ''],
-  [26, 'ESH2210A26A4', '보관', '', '레이저팀', '2024-09-05', '2026-06-16', '', ''],
+  [26, 'ESH2210A26A4', '폐기대기', '', '레이저팀', '2024-09-05', '2026-06-16', '', ''],
   [27, 'ESH2209A27A4', '폐기', '', '폐기', '2023-10-10', '2025-05-08', '', ''],
   [28, 'ESH2212A28A3', '테스트', 'UV80W Test', '레이저팀', '2023-08-16', '2024-06-07', '', ''],
   [29, 'ESH2301A29A4', '폐기', '', '폐기', '2023-02-09', '2024-10-01', '', ''],
   [30, 'ESH2304A30A4', '출하', '', 'PTI', '2023-10-27', '', '', ''],
   [31, 'ESH2305A31A4', '점검', 'Refurbish', '레이저팀', '2024-01-11', '2024-06-03', '', ''],
   [32, 'ESH2308A32A4', '출하', '', 'PTI', '2023-10-27', '', '', ''],
-  [33, 'ESH2307A33A4', '보관', '보관[폐기예정]', '레이저팀', '2023-11-03', '2024-03-20', '', ''],
+  [33, 'ESH2307A33A4', '폐기대기', '', '레이저팀', '2023-11-03', '2024-03-20', '', ''],
   [34, 'ESH2309A34A5', '보관', '보관[폐기예정]', '레이저팀', '2024-02-15', '2025-12-19', '', ''],
   [35, 'ESH2311A35A5', '출하', '', 'ATK5', '2023-12-04', '', '', ''],
   [36, 'ESH2312A36A5', '점검', 'Refurbish', 'Soleo', '2024-05-16', '2024-08-30', '', ''],
@@ -3078,7 +3085,7 @@ LT.SEED_UNITS = [
   [41, 'ESH2405A41A6', '출하', '', 'SCK', '2024-08-12', '', '', ''],
   [42, 'ESH2405A42A6', '출하', '', 'ATT', '2024-06-28', '', '', ''],
   [43, 'ESH2407A43A6', '폐기', '', '폐기', '2024-07-15', '2026-01-12', '', ''],
-  [44, 'ESH2407A44A6', '출하', '', 'ATK5', '2024-08-27', '2026-08-01', '', ''],
+  [44, 'ESH2407A44A6', '폐기대기', '', '레이저팀', '2024-08-27', '2026-08-01', '', ''],
   [45, 'ESH2407A45A6', '평가', '가공평가', '레이저팀', '2024-12-09', '2026-11-25', '', ''],
   [46, 'ESH2408A46A6', '출하', '', 'STS', '2024-12-17', '', '', ''],
   [47, 'ESH2409A47A6', '출하', '', 'ATT', '2024-09-30', '2025-12-19', '', ''],
@@ -3123,9 +3130,9 @@ LT.SEED_UNITS = [
 ];
 LT.SEED_SERIALS = LT.SEED_UNITS.map(function (u) { return u[1]; });
 
-/* 관리대장 상태 표기 → 8개 기본 분류 */
+/* 관리대장 상태 표기 → 9개 기본 분류 (폐기대기는 2026-12-17 추가) */
 LT.STATUS_MAP = {
-  '출하': '출하', '폐기': '폐기',
+  '출하': '출하', '폐기': '폐기', '폐기대기': '폐기대기', '폐기[대기]': '폐기대기',
   '보관': '보관', '보관[사내활용]': '보관', '보관[폐기예정]': '보관',
   '테스트': '테스트', 'UV80W Test': '테스트', 'DM사업부 테스트': '테스트',
   '평가': '평가', '평가 중': '평가', '평가중': '평가', '가공평가완료': '평가', '가공평가': '평가',
@@ -3212,6 +3219,43 @@ LT.dumperHistoryEntry = function (rec) {
   };
 };
 
+/* ---------------- 폐기 대기 (2026-12-17) ----------------
+   핀돌 님이 2026-12-17 "폐기대기 레이저로 … 업로딩" 으로 지정한 9대입니다.
+   초기 시드(새 브라우저)와 이미 데이터를 받아 둔 브라우저용 1회 보정 패치가
+   이 표 하나를 함께 쓰므로, 두 경로의 상태·위치·이력이 어긋날 수 없습니다.
+     · NO.005 · NO.006 · NO.014 · NO.017 · NO.019 · NO.024 · NO.026 · NO.033 · NO.044
+   상태만 `폐기대기` 로 바꾸고 출하·회수일(사용시간)은 건드리지 않습니다.
+   (`폐기` 와 같은 규칙 — 폐기 시점에 사용시간을 멈출지는 아직 정해지지 않은 사항) */
+LT.DISPOSAL_WAIT_DATE = '2026-12-17';
+LT.DISPOSAL_WAIT_RECORDS = [
+  { no: 5,  serial: 'ESH2011A05A4', from: '보관 / 보관[사내활용] / 레이저팀', loc: '레이저팀' },
+  { no: 6,  serial: 'ESH2101A06A0', from: '보관 / 보관[사내활용] / 레이저팀', loc: '레이저팀' },
+  { no: 14, serial: 'ESH2109A14A2', from: '보관 / 보관[폐기예정] / 4층창고', loc: '4층창고' },
+  { no: 17, serial: 'ESH2110A17A2', from: '보관 / 보관[폐기예정] / 레이저팀', loc: '레이저팀' },
+  { no: 19, serial: 'ESH2203A19A4', from: '보관 / 레이저팀', loc: '레이저팀' },
+  { no: 24, serial: 'ESH2208A24A4', from: '출하 / ATK5', loc: '레이저팀' },
+  { no: 26, serial: 'ESH2210A26A4', from: '보관 / 레이저팀', loc: '레이저팀' },
+  { no: 33, serial: 'ESH2307A33A4', from: '보관 / 보관[폐기예정] / 레이저팀', loc: '레이저팀' },
+  { no: 44, serial: 'ESH2407A44A6', from: '출하 / ATK5', loc: '레이저팀' }
+];
+/* 이력·화면에 쓰는 "상태 / 상세 / 위치" 표기 — 바뀌기 전 값을 그대로 남깁니다. */
+LT.laserStatusPath = function (laser) {
+  if (!laser) return '';
+  const bits = [String(laser.status || '').trim()];
+  const detail = String(laser.detailStatus || '').trim();
+  if (detail && detail !== String(laser.status || '').trim()) bits.push(detail);
+  const loc = String(laser.location || '').trim();
+  if (loc) bits.push(loc);
+  return bits.filter(Boolean).join(' / ');
+};
+LT.disposalWaitHistoryEntry = function (fromText, toText) {
+  return {
+    id: LT.uid('h'), at: LT.isoAt(LT.DISPOSAL_WAIT_DATE, '09:00'), type: '폐기대기',
+    field: '상태·위치', from: fromText, to: toText,
+    note: '2026-12-17 현황 반영 · 폐기 대기로 전환 (출하·회수일은 그대로)', actor: '관리자'
+  };
+};
+
 LT.sample = (function () {
   function build() {
     const at = new Date().toISOString();
@@ -3269,6 +3313,14 @@ LT.sample = (function () {
         laser.upgrades = LT.normalizeUpgrades(laser.upgrades);
         laser.upgrades.dumper = LT.dumperUpgradeValue(dumper);
         laser.history.push(LT.dumperHistoryEntry(dumper));
+      }
+
+      /* 폐기 대기(9대) — 2026-12-17 전환 기록을 남깁니다. */
+      const wait = LT.DISPOSAL_WAIT_RECORDS.find(function (r) {
+        return String(r.serial).toUpperCase() === serial.toUpperCase();
+      });
+      if (wait) {
+        laser.history.push(LT.disposalWaitHistoryEntry(wait.from, '폐기대기 / ' + wait.loc));
       }
 
       laser.history.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
@@ -3513,6 +3565,50 @@ LT.applyPatchDumper20261209 = function (db) {
 
   db.patches = Object.assign({}, db.patches || {});
   db.patches[LT.PATCH_DUMPER_KEY] = new Date().toISOString();
+  return touched.length ? touched : false;
+};
+
+/* ---------------- one-time data patch · 폐기 대기 9대 (2026-12-17) ----------------
+   핀돌 님이 2026-12-17 지정한 9대(NO.005 · 006 · 014 · 017 · 019 · 024 · 026 · 033 · 044)를
+   이미 데이터를 브라우저(localStorage)에 받아 둔 사용자에게도 한 번만 반영합니다.
+   · 상태 → `폐기대기`, 상세 표기가 분류와 달라지면 빈칸으로 정리
+   · 출하 중이던 장비(NO.024 · NO.044)는 본사(레이저팀)로 들어온 것으로 보고 현재위치를 바꿉니다.
+   · 출하·회수일과 사용시간은 건드리지 않습니다 — 폐기 시점을 정하는 규칙이 아직 없습니다.
+   이미 폐기·폐기대기인 레코드는 사용자가 먼저 처리한 것으로 보고 그대로 둡니다. */
+LT.PATCH_DISPOSAL_WAIT_KEY = 'patch_20261217_disposal_wait_v1';
+LT.applyPatchDisposalWait20261217 = function (db) {
+  if (!db || (db.patches && db.patches[LT.PATCH_DISPOSAL_WAIT_KEY])) return false;
+  const lasers = Array.isArray(db.lasers) ? db.lasers : [];
+  const bySerial = function (s) {
+    return lasers.find(function (l) {
+      return String((l && l.serial) || '').trim().toUpperCase() === String(s).toUpperCase();
+    }) || null;
+  };
+  const at = LT.isoAt(LT.DISPOSAL_WAIT_DATE, '09:00');
+  const touched = [];
+
+  LT.DISPOSAL_WAIT_RECORDS.forEach(function (rec) {
+    const l = bySerial(rec.serial);
+    if (!l) return;
+    /* 방어 — 이미 폐기·폐기대기로 처리한 레코드는 덮어쓰지 않습니다. */
+    if (l.status === '폐기' || l.status === '폐기대기') return;
+
+    const from = LT.laserStatusPath(l);
+    const wasShipped = l.status === '출하';
+    /* 상세 표기가 새 분류와 어긋나면 비웁니다 — 상태 변경 모달과 같은 규칙. */
+    if (l.detailStatus && LT.statusOf(l.detailStatus) !== '폐기대기') l.detailStatus = '';
+    l.status = '폐기대기';
+    /* 출하 중이던 장비는 본사로 들어온 것으로 보고 위치를 옮깁니다. */
+    if (wasShipped || !String(l.location || '').trim()) l.location = rec.loc;
+    l.history = Array.isArray(l.history) ? l.history : [];
+    l.history.push(LT.disposalWaitHistoryEntry(from, '폐기대기 / ' + (l.location || rec.loc)));
+    l.history.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
+    l.updatedAt = at;
+    touched.push('NO.' + String(Number(l.no) || 0).padStart(3, '0'));
+  });
+
+  db.patches = Object.assign({}, db.patches || {});
+  db.patches[LT.PATCH_DISPOSAL_WAIT_KEY] = new Date().toISOString();
   return touched.length ? touched : false;
 };
 
@@ -3862,6 +3958,7 @@ LT.store = {
     const reclassified = LT.applyPatchEvalProcessDev(this.db);
     const updated1209 = LT.applyPatch20261209(this.db);
     const dumper1209 = LT.applyPatchDumper20261209(this.db);
+    const disposalWait = LT.applyPatchDisposalWait20261217(this.db);
     this.persist('init', true);
     if (patched && LT.toast) {
       LT.toast(patched.join(' · ') + ' 위치·상태를 관리대장 기준으로 정정했습니다.');
@@ -3874,6 +3971,9 @@ LT.store = {
     }
     if (dumper1209 && LT.toast) {
       LT.toast(dumper1209.length + '대의 Dumper 업그레이드 실적을 반영했습니다.');
+    }
+    if (disposalWait && LT.toast) {
+      LT.toast(disposalWait.length + '대를 폐기 대기로 옮겼습니다. (' + disposalWait.join(' · ') + ')');
     }
     if (existed && !hadTrips && LT.toast) {
       LT.toast('출장(집계·현황) 기초 틀과 샘플 데이터를 추가했습니다. 실데이터로 교체할 수 있습니다.');
@@ -4574,7 +4674,7 @@ function labelOf(field) {
 LT.labelOf = labelOf;
 
 /* 상태 → 이력 구분 옵션 (이력 관리 탭) */
-LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검', '테스트', '평가', '공정개발', '대여', '담당자 변경', '위치 변경', '사용시간 변경', '폐기', 'Dumper 업그레이드', '메모'];
+LT.HISTORY_FILTERS = ['전체', '등록', '제작', '출하', '회수', '점검', '테스트', '평가', '공정개발', '대여', '담당자 변경', '위치 변경', '사용시간 변경', '폐기대기', '폐기', 'Dumper 업그레이드', '메모'];
 
 /* 상세 패널 '전체 이력' 탭의 유형 필터
    이력 한 건은 반드시 셋 중 하나로 분류되어, 어떤 필터에서도 빠지지 않습니다.
@@ -4636,9 +4736,9 @@ LT.historyCategory = function (h) {
     return parts.join(' + ') + ' · ' + basis;
   }
 
-  /* Dumper 업그레이드 현황 — 보고서에 그대로 쓰도록 완료/미완료/대상 제외(폐기)로 나눕니다. */
+  /* Dumper 업그레이드 현황 — 보고서에 그대로 쓰도록 완료/미완료/대상 제외(폐기·폐기대기)로 나눕니다. */
   function dumperCells(l) {
-    if (!LT.isUpgradeTarget(l)) return ['대상 제외(폐기)', '', ''];
+    if (!LT.isUpgradeTarget(l)) return ['대상 제외(' + (l.status || '폐기') + ')', '', ''];
     const st = LT.upgradeState(l, 'dumper');
     if (!st.done) return ['미완료', '', ''];
     return ['완료', LT.upgradeDateOf(st.at), st.memo || ''];
@@ -4816,7 +4916,7 @@ LT.historyCategory = function (h) {
   }
 
   function statusLabel(s) {
-    if (s === '전체' || s === '폐기') return s;
+    if (s === '전체' || s === '폐기' || s === '폐기대기') return s;
     return s + ' 중';
   }
 
@@ -5108,7 +5208,7 @@ LT.historyCategory = function (h) {
         '<button class="stat-card" type="button" data-stat="' + s + '">' +
           '<span class="stat-label"><span class="stat-dot" style="background:' + m.color + '"></span>' + statusLabel(s) + '</span>' +
           '<span class="stat-value">' + c + '<span class="stat-unit">대</span></span>' +
-          '<span class="stat-foot">' + (s === '폐기' ? '이력 보존' : '전체의 ' + pct + '%') + '</span>' +
+          '<span class="stat-foot">' + (s === '폐기' ? '이력 보존' : (s === '폐기대기' ? '폐기 예정' : '전체의 ' + pct + '%')) + '</span>' +
         '</button>'
       );
     });
@@ -5293,8 +5393,8 @@ LT.historyCategory = function (h) {
   }
 
   /* ======================================================================
-     업그레이드 이력 (3.0.4 ~ 3.0.7) — 하위 메뉴별 체크 관리 · 완료일·장소 입력/수정
-     `폐기` 상태 레이저는 업그레이드 대상에서 빠집니다(비활성 표시).
+     업그레이드 이력 (3.0.4 ~ 3.1.1) — 하위 메뉴별 체크 관리 · 완료일·장소 입력/수정
+     `폐기` · `폐기대기` 상태 레이저는 업그레이드 대상에서 빠집니다(비활성 표시).
      ====================================================================== */
   const UPG_ALL = '전체';
   const UPG_FILTERS = ['전체', '완료', '미완료'];
@@ -5303,7 +5403,7 @@ LT.historyCategory = function (h) {
     const key = state.upgType;
     const isTarget = (l) => LT.isUpgradeTarget(l);
     let arr = LT.store.lasers.slice();
-    /* 완료·미완료 필터는 실제 업그레이드 대상만 보여 줍니다 — 폐기 장비는 어느 쪽에도 나오지 않습니다. */
+    /* 완료·미완료 필터는 실제 업그레이드 대상만 보여 줍니다 — 폐기·폐기대기 장비는 어느 쪽에도 나오지 않습니다. */
     if (state.upgFilter === '완료') arr = arr.filter((l) => isTarget(l) && LT.upgradeState(l, key).done);
     else if (state.upgFilter === '미완료') arr = arr.filter((l) => isTarget(l) && !LT.upgradeState(l, key).done);
 
@@ -5341,7 +5441,7 @@ LT.historyCategory = function (h) {
         break;
       default: out.sort(byNo);
     }
-    /* `전체` 필터에서는 폐기 장비를 정렬 결과와 상관없이 목록 맨 아래에 비활성으로 모아 둡니다. */
+    /* `전체` 필터에서는 폐기·폐기대기 장비를 정렬 결과와 상관없이 목록 맨 아래에 비활성으로 모아 둡니다. */
     if (state.upgFilter === UPG_ALL) {
       const off = arr.filter((l) => !isTarget(l));
       off.sort(byNo);
@@ -5376,7 +5476,7 @@ LT.historyCategory = function (h) {
           '<span class="upg-stat-lbl">' + esc(meta.name) + ' 전체 대상</span>' +
           '<span class="upg-stat-val">' + sum.total + '<small>대</small></span>' +
           (sum.excluded
-            ? '<span class="upg-stat-note">폐기 ' + sum.excluded + '대 제외</span>'
+            ? '<span class="upg-stat-note">폐기·폐기대기 ' + sum.excluded + '대 제외</span>'
             : '') + '</div>' +
         '<div class="upg-stat is-done">' +
           '<span class="upg-stat-lbl">업그레이드 완료</span>' +
@@ -5412,7 +5512,7 @@ LT.historyCategory = function (h) {
     if (countBox) {
       const activeRows = rows.filter((l) => LT.isUpgradeTarget(l)).length;
       countBox.innerHTML = '업그레이드 대상 <b>' + sum.total + '</b>대' +
-        (sum.excluded ? ' <span class="dim">(폐기 ' + sum.excluded + '대 제외)</span>' : '') +
+        (sum.excluded ? ' <span class="dim">(폐기·폐기대기 ' + sum.excluded + '대 제외)</span>' : '') +
         (activeRows !== sum.total ? ' · 조건에 맞는 <b>' + activeRows + '</b>대' : '') +
         ' · ' + esc(meta.name) + ' 완료 <b>' + sum.done + '</b>대';
     }
@@ -5435,12 +5535,12 @@ LT.historyCategory = function (h) {
       const st = LT.upgradeState(l, state.upgType);
       const when = st.at ? LT.fmtDateTime(st.at) : '';
       const target = LT.isUpgradeTarget(l);
-      /* 폐기 장비 — 체크를 막고(disabled) 배지 자리에 '폐기 · 대상 제외'를 표시합니다. */
+      /* 폐기·폐기대기 장비 — 체크를 막고(disabled) 배지 자리에 '폐기 · 대상 제외'를 표시합니다. */
       if (!target) {
         return '<li class="upg-row is-excluded">' +
-          '<label class="upg-check is-off" title="폐기 장비 — 업그레이드 대상에서 제외됩니다">' +
+          '<label class="upg-check is-off" title="' + esc(l.status) + ' 장비 — 업그레이드 대상에서 제외됩니다">' +
             '<input type="checkbox" data-upg-toggle="' + l.id + '" disabled' +
-              ' aria-label="' + esc('NO.' + String(l.no).padStart(3, '0') + ' ' + meta.name + ' 업그레이드 대상 제외 (폐기)') + '">' +
+              ' aria-label="' + esc('NO.' + String(l.no).padStart(3, '0') + ' ' + meta.name + ' 업그레이드 대상 제외 (' + l.status + ')') + '">' +
             '<span class="upg-box" aria-hidden="true">' +
               '<svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.4 8.4 3 3 6.2-6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
             '</span>' +
@@ -5451,7 +5551,7 @@ LT.historyCategory = function (h) {
             '<span class="upg-sub">' + esc(l.location || '위치 미지정') + ' · ' + esc(LT.detailLabel(l)) + '</span>' +
           '</div>' +
           '<span class="upg-when"><span class="dim">—</span></span>' +
-          '<span class="upg-state excluded">폐기 · 대상 제외</span>' +
+          '<span class="upg-state excluded">' + esc(l.status) + ' · 대상 제외</span>' +
         '</li>';
       }
       return '<li class="upg-row' + (st.done ? ' is-done' : '') + '">' +
@@ -5623,6 +5723,7 @@ LT.historyCategory = function (h) {
     if (!laser || !LT.STATUSES.includes(next) || laser.status === next) return null;
     const isShip = next === '출하';
     const isDispose = next === '폐기';
+    const isWait = next === '폐기대기';
     const today = LT.todayKST();
     const shipSlot = LT.shipSlotFor(laser);
     const returnSlot = LT.returnSlotFor(laser);
@@ -5631,15 +5732,17 @@ LT.historyCategory = function (h) {
       !!LT.normDate(laser.shipDate2) && !LT.normDate(laser.returnDate2);
     const hasDate = isShip || returnSlot > 0;
     const no = 'NO.' + String(laser.no).padStart(3, '0');
-    /* 폐기는 폐기 구역으로 모이므로 현재위치 기본값도 `폐기` 로 둡니다.
-       그 밖의 복귀는 현장 기본값인 `레이저팀`. */
+    /* 폐기·폐기대기는 본사로 돌아온 장비입니다. 현재위치 기본값은 현장 기본값인 `레이저팀`,
+       폐기 구역으로 바로 모이는 `폐기` 만 `폐기` 를 씁니다. */
     const locValue = isShip
       ? ''
       : (isDispose
         ? (laser.status === '출하' ? '폐기' : (laser.location || '폐기'))
-        : (returnSlot > 0 || laser.status === '출하' ? '레이저팀' : (laser.location || '레이저팀')));
-    /* 폐기는 사용시간을 멈출지가 아직 정해지지 않은 사항이라 날짜를 비워 둔 채 시작합니다. */
-    const defaultDate = isDispose ? '' : today;
+        : (isWait
+          ? (laser.status === '출하' ? '레이저팀' : (laser.location || '레이저팀'))
+          : (returnSlot > 0 || laser.status === '출하' ? '레이저팀' : (laser.location || '레이저팀'))));
+    /* 폐기·폐기대기는 사용시간을 멈출지가 아직 정해지지 않은 사항이라 날짜를 비워 둔 채 시작합니다. */
+    const defaultDate = (isDispose || isWait) ? '' : today;
     const locOptions = statusLocationSuggestions(isShip ? 'customer' : 'hq')
       .map((v) => '<option value="' + esc(v) + '"></option>').join('');
 
@@ -5649,8 +5752,8 @@ LT.historyCategory = function (h) {
           '<input class="input" id="scDate" type="date" value="' + esc(defaultDate) + '">' +
           '<p class="form-hint">' + (isShip
             ? '출하일부터 오늘까지 사용시간이 자동 계산됩니다.'
-            : (isDispose
-              ? '비우면 지금까지처럼 사용시간이 계속 자동 계산됩니다. 폐기 시점에 멈추려면 회수일을 넣으세요.'
+            : ((isDispose || isWait)
+              ? '비우면 지금까지처럼 사용시간이 계속 자동 계산됩니다. ' + (isWait ? '폐기 대기 전환' : '폐기') + ' 시점에 멈추려면 회수일을 넣으세요.'
               : (returnSlot === 2 ? '2차 회수일로 기록됩니다. ' : '1차 회수일로 기록됩니다. ') +
                 '회수일을 넣으면 그 기간 사용시간이 확정됩니다.')) + '</p></div>';
 
@@ -5689,7 +5792,9 @@ LT.historyCategory = function (h) {
               ? '출하 장비는 이 이름으로 고객사 구역에 모입니다.'
               : (isDispose
                 ? '폐기 장비는 폐기 구역에 모입니다. 이 칸은 현재위치 표기로 남습니다.'
-                : '본사 룸(보관·점검 등)은 상태 이름으로 자동 분류되고, 이 칸은 위치 표기로 남습니다.')) + '</p></div>' +
+                : (isWait
+                  ? '폐기 대기 장비는 본사 폐기 대기 구역에 모입니다. 이 칸은 현재위치 표기로 남습니다.'
+                  : '본사 룸(보관·점검 등)은 상태 이름으로 자동 분류되고, 이 칸은 위치 표기로 남습니다.'))) + '</p></div>' +
           dateField +
           slotField +
         '</div>' +
@@ -6608,7 +6713,8 @@ LT.historyCategory = function (h) {
       wrench: '<path d="M11.6 4.4a3 3 0 0 1-3.9 3.9L4.4 11.6l-1.3-1.3 3.3-3.3a3 3 0 0 1 3.9-3.9L8.7 5.1l1.2 1.2 1.7-1.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
       swap: '<path d="M4 7h8m0 0-2.2-2.2M12 7l-2.2 2.2M12 11H4m0 0 2.2 2.2M4 11l2.2-2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
       gauge: '<path d="M3.2 11.2a4.9 4.9 0 0 1 9.6 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M8 11.2 10.6 7.9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="currentColor"/><path d="M2.9 13.1h10.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
-      gear: '<circle cx="8" cy="8" r="1.9" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.4v1.5M8 12.1v1.5M2.4 8h1.5M12.1 8h1.5M4.05 4.05l1.05 1.05M10.9 10.9l1.05 1.05M11.95 4.05 10.9 5.1M5.1 10.9l-1.05 1.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'
+      gear: '<circle cx="8" cy="8" r="1.9" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.4v1.5M8 12.1v1.5M2.4 8h1.5M12.1 8h1.5M4.05 4.05l1.05 1.05M10.9 10.9l1.05 1.05M11.95 4.05 10.9 5.1M5.1 10.9l-1.05 1.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+      trash: '<path d="M3.2 4.8h9.6M5.9 4.8V3.7a1 1 0 0 1 1-1h2.2a1 1 0 0 1 1 1v1.1M4.6 4.8l.5 7.4a1.2 1.2 0 0 0 1.2 1.1h3.4a1.2 1.2 0 0 0 1.2-1.1l.5-7.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>'
     }[name] || '';
     return '<svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true">' + p + '</svg>';
   }
@@ -6760,7 +6866,7 @@ LT.historyCategory = function (h) {
   function mapDistHtml() {
     const counts = LT.store.statusCounts();
     const total = counts['전체'] || 0;
-    const order = ['보관', '테스트', '점검', '평가', '공정개발', '출하', '대여', '폐기'].filter((s) => (counts[s] || 0) > 0);
+    const order = ['보관', '테스트', '점검', '평가', '공정개발', '출하', '대여', '폐기대기', '폐기'].filter((s) => (counts[s] || 0) > 0);
     let acc = 0;
     const segs = order.map((s) => {
       const c = counts[s] || 0;
@@ -6998,21 +7104,21 @@ LT.historyCategory = function (h) {
       label + (count == null ? '' : ' <span class="d-tab-n">' + count + '</span>') + '</button>';
 
     /* 업그레이드(체크리스트) — 하위 메뉴와 같은 저장값을 써서 어느 쪽에서 체크해도 동기화됩니다.
-       폐기 장비는 업그레이드 대상이 아니므로 체크를 막고 '대상 제외 (폐기)'로 표시합니다. */
+       폐기·폐기대기 장비는 업그레이드 대상이 아니므로 체크를 막고 '대상 제외 (폐기)'로 표시합니다. */
     const upgTarget = LT.isUpgradeTarget(laser);
     const upgRows = LT.UPGRADE_TYPES.map((ut) => {
       const st = LT.upgradeState(laser, ut.key);
       if (!upgTarget) {
         return '<div class="d-upg-row is-excluded">' +
-          '<label class="upg-check is-off" title="폐기 장비 — 업그레이드 대상에서 제외됩니다">' +
+          '<label class="upg-check is-off" title="' + esc(laser.status) + ' 장비 — 업그레이드 대상에서 제외됩니다">' +
             '<input type="checkbox" data-upg-toggle="' + laser.id + '" data-upg-key="' + ut.key + '" disabled' +
-              ' aria-label="' + esc(ut.name + ' 업그레이드 대상 제외 (폐기)') + '">' +
+              ' aria-label="' + esc(ut.name + ' 업그레이드 대상 제외 (' + laser.status + ')') + '">' +
             '<span class="upg-box" aria-hidden="true">' +
               '<svg viewBox="0 0 16 16" width="11" height="11" fill="none"><path d="m3.4 8.4 3 3 6.2-6.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
             '</span>' +
           '</label>' +
           '<span class="d-upg-name">' + esc(ut.name) + ' 업그레이드</span>' +
-          '<span class="d-upg-when excluded">대상 제외 (폐기)</span>' +
+          '<span class="d-upg-when excluded">대상 제외 (' + esc(laser.status) + ')</span>' +
         '</div>';
       }
       return '<div class="d-upg-row">' +
@@ -7128,7 +7234,7 @@ LT.historyCategory = function (h) {
 
         '<section class="d-section">' +
           '<div class="d-section-head"><h3 class="d-section-title">업그레이드</h3>' +
-            '<span class="panel-note">' + (upgTarget ? '체크 즉시 저장 · 이력 자동 기록' : '폐기 장비 · 대상 제외') + '</span></div>' +
+            '<span class="panel-note">' + (upgTarget ? '체크 즉시 저장 · 이력 자동 기록' : esc(laser.status) + ' 장비 · 대상 제외') + '</span></div>' +
           '<div class="d-upg-list">' + upgRows + '</div>' +
         '</section>' +
 
